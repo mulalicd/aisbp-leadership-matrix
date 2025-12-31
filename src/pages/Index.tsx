@@ -222,9 +222,11 @@ const Index = () => {
         onSuccess={handleAuthSuccess}
       />
 
-      {/* Mr. Morgan - Landing Page */}
+      {/* Mr. Morgan - Landing Page Coach */}
       <MrMorgan 
-        message="Hello! I'm Mr. Morgan, your personal business coach. Ready to test your leadership skills? Enter the Matrix and let's begin your journey!"
+        variant="coach"
+        message="Hello! I'm Mr. Morgan, your personal strategic advisor. I've coached thousands of business leaders through complex decisions. Ready to test your leadership skills? Enter the Matrix and let's begin your journey to excellence!"
+        className="fixed left-6 bottom-6 z-50"
       />
     </div>
   );

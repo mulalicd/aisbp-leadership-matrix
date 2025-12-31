@@ -217,10 +217,15 @@ const GameDashboard = ({ user, sessionData, onLogout }: GameDashboardProps) => {
         feedback={feedbackData}
       />
 
-      {/* Mr. Morgan - AI Advisor */}
+      {/* Mr. Morgan - AI Strategic Coach */}
       <MrMorgan 
-        message="Welcome! I'm Mr. Morgan, your strategic advisor. Click on me anytime you need guidance with your decisions."
+        variant="dashboard"
+        message="Welcome, Leader! I'm Mr. Morgan, your strategic advisor. I've analyzed your context and I'm ready to provide CEO-level guidance. Click on me to discuss your current challenge or ask about optimal strategies."
         onAskHelp={() => toast.info("Mr. Morgan's AI chat will be available once Cloud is enabled!")}
+        onSendMessage={(msg) => {
+          toast.info(`Mr. Morgan is analyzing: "${msg.substring(0, 50)}..."`);
+          // AI chat will be connected once Cloud is enabled
+        }}
       />
     </div>
   );
