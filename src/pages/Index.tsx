@@ -6,6 +6,7 @@ import GlowingOrb from '@/components/GlowingOrb';
 import AuthModal from '@/components/AuthModal';
 import InitializationWizard from '@/components/InitializationWizard';
 import GameDashboard from '@/components/GameDashboard';
+import MrMorgan from '@/components/MrMorgan';
 
 type AppState = 'landing' | 'initializing' | 'playing';
 
@@ -219,6 +220,11 @@ const Index = () => {
         isOpen={showAuth}
         onClose={() => setShowAuth(false)}
         onSuccess={handleAuthSuccess}
+      />
+
+      {/* Mr. Morgan - Landing Page */}
+      <MrMorgan 
+        message="Hello! I'm Mr. Morgan, your personal business coach. Ready to test your leadership skills? Enter the Matrix and let's begin your journey!"
       />
     </div>
   );

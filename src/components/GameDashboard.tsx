@@ -6,6 +6,7 @@ import TrendChart from './TrendChart';
 import ChallengeCard from './ChallengeCard';
 import FeedbackModal from './FeedbackModal';
 import GlowingOrb from './GlowingOrb';
+import MrMorgan from './MrMorgan';
 import { toast } from 'sonner';
 
 interface GameDashboardProps {
@@ -203,6 +204,12 @@ const GameDashboard = ({ user, sessionData, onLogout }: GameDashboardProps) => {
         isOpen={showFeedback}
         onClose={handleCloseFeedback}
         feedback={feedbackData}
+      />
+
+      {/* Mr. Morgan - AI Advisor */}
+      <MrMorgan 
+        message="Welcome! I'm Mr. Morgan, your strategic advisor. Click on me anytime you need guidance with your decisions."
+        onAskHelp={() => toast.info("Mr. Morgan's AI chat will be available once Cloud is enabled!")}
       />
     </div>
   );
