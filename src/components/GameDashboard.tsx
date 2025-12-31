@@ -7,6 +7,7 @@ import ChallengeCard from './ChallengeCard';
 import FeedbackModal from './FeedbackModal';
 import GlowingOrb from './GlowingOrb';
 import MrMorgan from './MrMorgan';
+import EconomicVector from './EconomicVector';
 import { toast } from 'sonner';
 
 interface GameDashboardProps {
@@ -188,13 +189,23 @@ const GameDashboard = ({ user, sessionData, onLogout }: GameDashboardProps) => {
                 challenge={currentChallenge}
                 onSubmit={handleSubmitDecision}
                 isSubmitting={isSubmitting}
+                currentDay={day}
               />
             )}
           </section>
 
-          {/* Right column - Trend */}
-          <aside className="lg:col-span-3">
+          {/* Right column - Trend & Economic Vector */}
+          <aside className="lg:col-span-3 space-y-6">
             <TrendChart data={trendData} />
+            <EconomicVector
+              country={sessionData.country}
+              sector={sessionData.mainSector}
+              difficulty={sessionData.difficultyLevel}
+              taxRate={22}
+              currency="USD"
+              marketVolatility="medium"
+              economicOutlook="stable"
+            />
           </aside>
         </div>
       </main>
