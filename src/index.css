@@ -263,6 +263,17 @@
   }
 }
 
+@keyframes slide-in-top {
+  from {
+    opacity: 0;
+    transform: translateY(-50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @keyframes scale-in {
   from {
     opacity: 0;
@@ -277,6 +288,104 @@
 @keyframes typing {
   from { width: 0; }
   to { width: 100%; }
+}
+
+@keyframes counter-tick {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-2px); }
+  75% { transform: translateY(2px); }
+}
+
+@keyframes urgency-pulse {
+  0%, 100% { 
+    opacity: 1;
+    box-shadow: 0 0 0 0 hsl(0 72% 51% / 0.4);
+  }
+  50% { 
+    opacity: 0.8;
+    box-shadow: 0 0 0 10px hsl(0 72% 51% / 0);
+  }
+}
+
+@keyframes data-stream {
+  0% { 
+    background-position: 0% 0%;
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% { 
+    background-position: 100% 100%;
+    opacity: 0.5;
+  }
+}
+
+@keyframes holographic-shift {
+  0%, 100% {
+    filter: hue-rotate(0deg);
+  }
+  50% {
+    filter: hue-rotate(30deg);
+  }
+}
+
+@keyframes economic-indicator {
+  0% { transform: scaleX(0); opacity: 0; }
+  100% { transform: scaleX(1); opacity: 1; }
+}
+
+@keyframes stamp-in {
+  0% {
+    transform: scale(2) rotate(-15deg);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.1) rotate(2deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes value-change-positive {
+  0% { color: hsl(160 100% 45%); text-shadow: 0 0 20px hsl(160 100% 45% / 0.8); }
+  100% { color: hsl(var(--foreground)); text-shadow: none; }
+}
+
+@keyframes value-change-negative {
+  0% { color: hsl(0 72% 51%); text-shadow: 0 0 20px hsl(0 72% 51% / 0.8); }
+  100% { color: hsl(var(--foreground)); text-shadow: none; }
+}
+
+@keyframes communique-entry {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) rotateX(-10deg) translateY(-30px);
+    filter: blur(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) rotateX(0deg) translateY(0);
+    filter: blur(0px);
+  }
+}
+
+@keyframes classified-stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(-10deg) scale(1.5);
+  }
+  50% {
+    opacity: 0.8;
+    transform: rotate(-10deg) scale(1);
+  }
+  100% {
+    opacity: 0.15;
+    transform: rotate(-10deg) scale(1);
+  }
 }
 
 .animate-pulse-glow {
@@ -306,8 +415,52 @@
   animation: slide-in-right 0.5s ease-out forwards;
 }
 
+.animate-slide-in-top {
+  animation: slide-in-top 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 .animate-scale-in {
   animation: scale-in 0.3s ease-out forwards;
+}
+
+.animate-counter-tick {
+  animation: counter-tick 0.15s ease-out;
+}
+
+.animate-urgency-pulse {
+  animation: urgency-pulse 2s ease-in-out infinite;
+}
+
+.animate-data-stream {
+  animation: data-stream 3s linear infinite;
+}
+
+.animate-holographic {
+  animation: holographic-shift 5s ease-in-out infinite;
+}
+
+.animate-economic-indicator {
+  animation: economic-indicator 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-stamp-in {
+  animation: stamp-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-value-positive {
+  animation: value-change-positive 1.5s ease-out forwards;
+}
+
+.animate-value-negative {
+  animation: value-change-negative 1.5s ease-out forwards;
+}
+
+.animate-communique-entry {
+  animation: communique-entry 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-classified-stamp {
+  animation: classified-stamp 0.6s ease-out forwards;
 }
 
 /* Stagger animations */
@@ -316,3 +469,65 @@
 .stagger-3 { animation-delay: 0.3s; }
 .stagger-4 { animation-delay: 0.4s; }
 .stagger-5 { animation-delay: 0.5s; }
+
+/* Premium microinteractions */
+.hover-lift {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px hsl(200 100% 50% / 0.2);
+}
+
+/* Decision option enhanced hover */
+.decision-option {
+  position: relative;
+  overflow: hidden;
+}
+
+.decision-option::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, hsl(200 100% 50% / 0.1), transparent);
+  transform: translateX(-100%);
+  transition: transform 0.5s ease;
+}
+
+.decision-option:hover::before {
+  transform: translateX(100%);
+}
+
+/* Classified watermark */
+.classified-watermark {
+  position: relative;
+}
+
+.classified-watermark::after {
+  content: 'CLASSIFIED';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-15deg);
+  font-size: 4rem;
+  font-weight: 900;
+  font-family: 'Inter', sans-serif;
+  letter-spacing: 0.5em;
+  color: hsl(200 100% 50% / 0.03);
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Economic vector display */
+.economic-vector-bar {
+  transform-origin: left;
+}
+
+/* Data ticker effect */
+.data-ticker {
+  display: inline-block;
+  min-width: 2ch;
+  text-align: right;
+}
