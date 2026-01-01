@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { Lock, Mail, User, ArrowRight, Loader2 } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -21,25 +22,49 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
     name: '',
   });
 
+  const { signIn, signUp } = useAuth();
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-
-    if (formData.email && formData.password) {
-      toast.success(
-        mode === 'login' 
-          ? 'Access granted. Welcome back, Operator.' 
-          : 'Registration complete. Welcome to The Matrix.'
-      );
-      onSuccess({ email: formData.email, name: formData.name || undefined });
-    } else {
-      toast.error('Authentication failed. Verify credentials.');
+    try {
+      if (mode === 'login') {
+        const { user } = await signIn(formData.email, formData.password);
+        if (user) {
+          toast.success('Access granted. Welcome back, Operator.');
+          onSuccess({ 
+            email: user.email || formData.email, 
+            name: user.user_metadata?.display_name 
+          });
+        }
+      } else {
+        if (formData.password.length < 6) {
+          toast.error('Access code must be at least 6 characters.');
+          setIsLoading(false);
+          return;
+        }
+        const { user } = await signUp(formData.email, formData.password, formData.name);
+        if (user) {
+          toast.success('Registration complete. Welcome to The Matrix.');
+          onSuccess({ 
+            email: user.email || formData.email, 
+            name: formData.name || user.email?.split('@')[0] 
+          });
+        }
+      }
+    } catch (error: any) {
+      console.error('Auth error:', error);
+      if (error.message?.includes('Invalid login credentials')) {
+        toast.error('Invalid credentials. Verify email and access code.');
+      } else if (error.message?.includes('already registered')) {
+        toast.error('Email already registered. Use Access System instead.');
+      } else {
+        toast.error(error.message || 'Authentication failed. Please try again.');
+      }
+    } finally {
+      setIsLoading(false);
     }
-
-    setIsLoading(false);
   };
 
   return (
