@@ -14,7 +14,206 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      challenges: {
+        Row: {
+          challenge_day: number
+          created_at: string
+          hidden_outcomes: Json
+          id: string
+          narrative: string
+          options: Json
+          session_id: string
+          title: string
+          urgency: string
+        }
+        Insert: {
+          challenge_day: number
+          created_at?: string
+          hidden_outcomes: Json
+          id?: string
+          narrative: string
+          options: Json
+          session_id: string
+          title: string
+          urgency?: string
+        }
+        Update: {
+          challenge_day?: number
+          created_at?: string
+          hidden_outcomes?: Json
+          id?: string
+          narrative?: string
+          options?: Json
+          session_id?: string
+          title?: string
+          urgency?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenges_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      decisions: {
+        Row: {
+          challenge_id: string
+          chosen_option_id: string
+          created_at: string
+          db_change: number
+          feedback_narrative: string | null
+          fv_change_percent: number
+          id: string
+          is_optimal: boolean
+          session_id: string
+        }
+        Insert: {
+          challenge_id: string
+          chosen_option_id: string
+          created_at?: string
+          db_change: number
+          feedback_narrative?: string | null
+          fv_change_percent: number
+          id?: string
+          is_optimal?: boolean
+          session_id: string
+        }
+        Update: {
+          challenge_id?: string
+          chosen_option_id?: string
+          created_at?: string
+          db_change?: number
+          feedback_narrative?: string | null
+          fv_change_percent?: number
+          id?: string
+          is_optimal?: boolean
+          session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "decisions_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "decisions_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "game_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_sessions: {
+        Row: {
+          context_vector: Json
+          created_at: string
+          current_day: number
+          daily_points: number
+          end_time: string | null
+          financial_value: number
+          id: string
+          is_active: boolean
+          start_time: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          context_vector: Json
+          created_at?: string
+          current_day?: number
+          daily_points?: number
+          end_time?: string | null
+          financial_value: number
+          id?: string
+          is_active?: boolean
+          start_time?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          context_vector?: Json
+          created_at?: string
+          current_day?: number
+          daily_points?: number
+          end_time?: string | null
+          financial_value?: number
+          id?: string
+          is_active?: boolean
+          start_time?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          email: string
+          id: string
+          last_login_at: string | null
+          lifetime_stats: Json | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          email: string
+          id?: string
+          last_login_at?: string | null
+          lifetime_stats?: Json | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          email?: string
+          id?: string
+          last_login_at?: string | null
+          lifetime_stats?: Json | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      sir_models: {
+        Row: {
+          anonymization_hash: string
+          challenge_data: Json
+          context_data: Json
+          id: number
+          is_optimized: boolean
+          performance_metrics: Json | null
+          score_achieved: number
+          timestamp_collected: string
+        }
+        Insert: {
+          anonymization_hash: string
+          challenge_data: Json
+          context_data: Json
+          id?: number
+          is_optimized?: boolean
+          performance_metrics?: Json | null
+          score_achieved: number
+          timestamp_collected?: string
+        }
+        Update: {
+          anonymization_hash?: string
+          challenge_data?: Json
+          context_data?: Json
+          id?: number
+          is_optimized?: boolean
+          performance_metrics?: Json | null
+          score_achieved?: number
+          timestamp_collected?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
