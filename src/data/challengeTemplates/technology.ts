@@ -380,5 +380,49 @@ The {country} government is considering new regulations requiring companies to p
     ],
     optimal_rationale: 'A gradual, well-supported transition respects workforce dignity while achieving business objectives. Companies that manage AI transitions responsibly build stronger employer brands.',
     tags: ['AI_automation', 'workforce', 'unions', 'transformation', 'social_responsibility']
+  },
+  {
+    template_id: 'TECH_008',
+    sector: 'INFORMATION_TECHNOLOGY',
+    sub_sector: 'AI_ML',
+    difficulty: 'BEGINNER',
+    urgency: 'MEDIUM',
+    title_template: 'GENERATIVE AI CONTENT POLICY',
+    narrative_template: `Your {country} tech company's employees are using generative AI tools for work tasks, from coding to customer communications. Productivity has increased 30%, but legal has flagged concerns about intellectual property, accuracy, and confidentiality of data shared with external AI services.
+
+Your CTO wants to ban all external AI tools immediately. Your head of innovation argues this would make you uncompetitive and frustrate employees. Several competitors have embraced AI tools with mixed results.
+
+A recent incident saw confidential product roadmap information accidentally shared with an AI chatbot.`,
+    injection_variables: ['country'],
+    max_db_score: 100,
+    options: [
+      { id: 'A', text: 'Develop a comprehensive AI use policy with approved tools, training requirements, and data classification guidelines.', hidden_outcome: { db_change: 28, fv_impact_percent: 5, is_optimal: true, functional_consequence: 'Balances innovation with risk management' } },
+      { id: 'B', text: 'Ban all external AI tools and accelerate development of internal AI capabilities.', hidden_outcome: { db_change: 15, fv_impact_percent: -8, is_optimal: false, functional_consequence: 'Safe but may frustrate employees and slow productivity' } },
+      { id: 'C', text: 'Allow unrestricted AI use with employee acknowledgment of risks.', hidden_outcome: { db_change: 8, fv_impact_percent: 12, is_optimal: false, functional_consequence: 'Maximum flexibility but significant IP and legal exposure' } }
+    ],
+    optimal_rationale: 'A thoughtful AI policy enables productivity benefits while managing genuine risks around IP, accuracy, and data confidentiality.',
+    tags: ['generative_AI', 'policy', 'productivity', 'IP_protection', 'innovation']
+  },
+  {
+    template_id: 'TECH_009',
+    sector: 'INFORMATION_TECHNOLOGY',
+    sub_sector: 'SOFTWARE',
+    difficulty: 'MEDIUM',
+    urgency: 'HIGH',
+    title_template: 'PLATFORM MIGRATION DEADLINE CRISIS',
+    narrative_template: `Your {country} SaaS company must migrate 2,500 enterprise customers from a legacy platform to your new architecture. The migration was promised for completion by year-end, but engineering reports only 40% of customers can be migrated safely by then.
+
+Rushing the remaining 60% risks data integrity issues that could violate {country} data protection laws. Delaying migration will breach contractual commitments to key customers. Your largest customer (15% of revenue) has tied their contract renewal to successful migration.
+
+Competitors are actively approaching your customers citing "platform stability concerns."`,
+    injection_variables: ['country', 'currency_symbol', 'regulatory_body'],
+    max_db_score: 100,
+    options: [
+      { id: 'A', text: 'Proactively communicate delays to customers, offer compensation, and prioritize safe migration over speed.', strategy_reference: 'Similar to Salesforce deliberate migration approach', hidden_outcome: { db_change: 30, fv_impact_percent: -12, is_optimal: true, functional_consequence: 'Transparency preserves trust; compensation costs less than data incidents' } },
+      { id: 'B', text: 'Accelerate migration with additional engineering resources and aggressive timelines.', hidden_outcome: { db_change: 12, fv_impact_percent: -5, is_optimal: false, functional_consequence: 'Meets deadline but risks data issues and team burnout' } },
+      { id: 'C', text: 'Prioritize the largest customer and key accounts, allowing others to slip into next year.', hidden_outcome: { db_change: 18, fv_impact_percent: -8, is_optimal: false, functional_consequence: 'Saves key revenue but may create two-tier perception' } }
+    ],
+    optimal_rationale: 'Proactive transparency about platform migrations builds long-term trust. The cost of data integrity failures far exceeds delay-related compensation.',
+    tags: ['platform_migration', 'SaaS', 'customer_communication', 'deadlines', 'trust']
   }
 ];
