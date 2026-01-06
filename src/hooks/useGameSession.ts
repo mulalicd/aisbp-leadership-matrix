@@ -25,7 +25,7 @@ interface GameState {
 }
 
 interface Challenge {
-  id?: string;
+  id: string;
   title: string;
   narrative: string;
   urgency: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
@@ -297,6 +297,7 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
 
   // Fallback challenge if AI fails
   const getFallbackChallenge = (day: number): Challenge => ({
+    id: `fallback-${day}-${Date.now()}`,
     title: 'STRATEGIC MARKET DECISION',
     narrative: `Day ${day} brings an unexpected strategic opportunity in your ${sessionData.mainSector} operations in ${sessionData.country}. Market conditions have shifted, presenting both risks and opportunities. Your leadership team awaits your decision on how to proceed.`,
     urgency: 'MEDIUM',
