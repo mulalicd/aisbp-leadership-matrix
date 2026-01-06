@@ -6,9 +6,11 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useMrMorgan } from '@/hooks/useAI';
 import { cn } from '@/lib/utils';
+import { getCountryInsight, getBusinessCultureTips, formatCountryContextForAI } from '@/data/countryInsights';
 
 interface GameContext {
   country: string;
+  countryCode?: string;
   industry: string;
   specialization?: string;
   briefing?: string;
@@ -34,38 +36,6 @@ interface ChatMessage {
   timestamp: Date;
 }
 
-// Country-specific greetings and knowledge
-const COUNTRY_INSIGHTS: Record<string, { greeting: string; expertise: string[] }> = {
-  'United States': {
-    greeting: 'Welcome to the executive suite! The American market rewards bold moves.',
-    expertise: ['SEC regulations', 'Silicon Valley innovation culture', 'Wall Street expectations', 'Federal Reserve policies'],
-  },
-  'United Kingdom': {
-    greeting: 'Brilliant to have you. The City expects nothing less than excellence.',
-    expertise: ['FCA regulations', 'Post-Brexit trade dynamics', 'London financial markets', 'UK corporate governance'],
-  },
-  'Germany': {
-    greeting: 'Willkommen! German precision meets strategic excellence here.',
-    expertise: ['BaFin oversight', 'Mittelstand business culture', 'EU regulatory framework', 'German engineering standards'],
-  },
-  'Japan': {
-    greeting: 'Welcome. Let us pursue excellence with dedication and honor.',
-    expertise: ['METI regulations', 'Keiretsu relationships', 'Japanese consensus culture', 'Asia-Pacific market dynamics'],
-  },
-  'China': {
-    greeting: 'Welcome. The Chinese market presents unique opportunities and complexities.',
-    expertise: ['CSRC regulations', 'State-enterprise dynamics', 'Belt and Road implications', 'Tech sector regulations'],
-  },
-  'India': {
-    greeting: 'Namaste! India\'s dynamic economy awaits your leadership.',
-    expertise: ['SEBI regulations', 'Digital transformation initiatives', 'Multi-state regulatory complexity', 'Emerging market dynamics'],
-  },
-  'Brazil': {
-    greeting: 'Bem-vindo! Brazil\'s vibrant market demands agile leadership.',
-    expertise: ['CVM regulations', 'Latin American market dynamics', 'Currency volatility management', 'Emerging market strategies'],
-  },
-};
-
 const MrMorganEnhanced = ({ context, currentChallenge, className }: MrMorganEnhancedProps) => {
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
@@ -75,25 +45,37 @@ const MrMorganEnhanced = ({ context, currentChallenge, className }: MrMorganEnha
   const [eyePosition, setEyePosition] = useState({ x: 0, y: 0 });
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const { askMrMorgan, isThinking, chatHistory } = useMrMorgan();
+  const { askMrMorgan, isThinking } = useMrMorgan();
 
-  // Get country-specific insights
-  const countryInsights = COUNTRY_INSIGHTS[context.country] || {
-    greeting: `Welcome, Leader. I'm well-versed in ${context.country}'s business landscape.`,
-    expertise: ['Local regulations', 'Market dynamics', 'Cultural considerations', 'Regional opportunities'],
-  };
+  // Get comprehensive country insights from database
+  const countryCode = context.countryCode || 'US';
+  const countryInsight = getCountryInsight(countryCode);
+  const cultureTips = getBusinessCultureTips(countryCode);
 
   // Initialize with country-aware greeting
   useEffect(() => {
-    if (messages.length === 0) {
+    if (messages.length === 0 && countryInsight) {
+      const greeting = countryInsight.businessCulture.communicationStyle.split('.')[0];
+      const expertise = [
+        ...countryInsight.regulations.keyRegulations.slice(0, 2),
+        ...countryInsight.marketDynamics.keyIndustries.slice(0, 2),
+      ];
+      
       const initialMessage: ChatMessage = {
         role: 'assistant',
-        content: `${countryInsights.greeting}\n\nAs your strategic advisor for ${context.industry} operations in ${context.country}, I bring expertise in:\n\n${countryInsights.expertise.map(e => `• ${e}`).join('\n')}\n\nHow may I assist you today?`,
+        content: `Welcome, Leader. ${greeting}.\n\nAs your strategic advisor for ${context.industry} operations in ${countryInsight.name}, I bring expertise in:\n\n${expertise.map(e => `• ${e}`).join('\n')}\n• ${countryInsight.economicFactors.foreignInvestmentClimate}\n\nHow may I assist you today?`,
+        timestamp: new Date(),
+      };
+      setMessages([initialMessage]);
+    } else if (messages.length === 0) {
+      const initialMessage: ChatMessage = {
+        role: 'assistant',
+        content: `Welcome, Leader. I'm ready to provide strategic guidance for your ${context.industry} operations in ${context.country}.\n\nHow may I assist you today?`,
         timestamp: new Date(),
       };
       setMessages([initialMessage]);
     }
-  }, [context.country, context.industry]);
+  }, [context.country, context.industry, countryInsight]);
 
   // Subtle eye tracking animation
   useEffect(() => {
@@ -152,8 +134,12 @@ const MrMorganEnhanced = ({ context, currentChallenge, className }: MrMorganEnha
     setChatInput('');
 
     try {
+      // Include rich country context for AI
+      const countryContext = formatCountryContextForAI(countryCode);
       const response = await askMrMorgan(chatInput, {
         ...context,
+        countryContext,
+        cultureTips: cultureTips.join('; '),
         performance: context.dailyPoints && context.dailyPoints > 70 ? 'Strong' : 
                      context.dailyPoints && context.dailyPoints > 40 ? 'Moderate' : 'Needs Improvement',
       });
