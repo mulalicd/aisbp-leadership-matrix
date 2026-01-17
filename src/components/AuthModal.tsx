@@ -10,7 +10,7 @@ import { useAuth } from '@/hooks/useAuth';
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: (user: { email: string; name?: string }) => void;
+  onSuccess: (user: { email: string; name?: string; id?: string }) => void;
 }
 
 const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
@@ -34,6 +34,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
         if (user) {
           toast.success('Access granted. Welcome back, Operator.');
           onSuccess({ 
+            id: user.id,
             email: user.email || formData.email, 
             name: user.user_metadata?.display_name 
           });
@@ -48,6 +49,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
         if (user) {
           toast.success('Registration complete. Welcome to The Matrix.');
           onSuccess({ 
+            id: user.id,
             email: user.email || formData.email, 
             name: formData.name || user.email?.split('@')[0] 
           });
