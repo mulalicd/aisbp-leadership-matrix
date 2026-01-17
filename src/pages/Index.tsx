@@ -1,25 +1,32 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Zap, Shield, TrendingUp, Users } from 'lucide-react';
+import { ArrowRight, Zap, Shield, TrendingUp, Users, Play, Plus, Calendar, DollarSign, Loader2 } from 'lucide-react';
 import MatrixBackground from '@/components/MatrixBackground';
 import GlowingOrb from '@/components/GlowingOrb';
 import AuthModal from '@/components/AuthModal';
 import InitializationWizard from '@/components/InitializationWizard';
 import GameDashboard from '@/components/GameDashboard';
 import MrMorgan from '@/components/MrMorgan';
+import { Card, CardContent } from '@/components/ui/card';
+import { useAuth } from '@/hooks/useAuth';
+import { useExistingSession } from '@/hooks/useExistingSession';
 
-type AppState = 'landing' | 'initializing' | 'playing';
+type AppState = 'landing' | 'session-choice' | 'initializing' | 'playing';
 
 interface User {
+  id?: string;
   email: string;
   name?: string;
 }
 
 interface SessionData {
   country: string;
+  countryCode?: string;
+  currencySymbol?: string;
   mainSector: string;
+  sectorCode?: string;
   subBranch: string;
-  specificContext: string;
+  briefing?: string;
   difficultyLevel: string;
 }
 
@@ -30,13 +37,54 @@ const Index = () => {
   const [sessionData, setSessionData] = useState<SessionData | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
 
+  const { user: authUser, loading: authLoading, signOut } = useAuth();
+  const { existingSession, isChecking, clearExistingSession } = useExistingSession(user?.id);
+
   useEffect(() => {
     setIsLoaded(true);
   }, []);
 
-  const handleAuthSuccess = (userData: User) => {
-    setUser(userData);
+  // Sync auth state
+  useEffect(() => {
+    if (authUser && !authLoading) {
+      setUser({
+        id: authUser.id,
+        email: authUser.email || '',
+        name: authUser.user_metadata?.display_name,
+      });
+    }
+  }, [authUser, authLoading]);
+
+  const handleAuthSuccess = (userData: { email: string; name?: string; id?: string }) => {
+    setUser({
+      id: userData.id || authUser?.id,
+      email: userData.email,
+      name: userData.name,
+    });
     setShowAuth(false);
+    setAppState('session-choice');
+  };
+
+  const handleContinueSession = () => {
+    if (existingSession) {
+      setSessionData({
+        country: existingSession.contextVector.country,
+        countryCode: existingSession.contextVector.countryCode,
+        currencySymbol: existingSession.contextVector.currencySymbol,
+        mainSector: existingSession.contextVector.industry,
+        sectorCode: existingSession.contextVector.sectorCode,
+        subBranch: existingSession.contextVector.specialization,
+        briefing: existingSession.contextVector.briefing,
+        difficultyLevel: existingSession.contextVector.difficulty,
+      });
+      setAppState('playing');
+    }
+  };
+
+  const handleNewSession = async () => {
+    if (existingSession) {
+      await clearExistingSession();
+    }
     setAppState('initializing');
   };
 
@@ -45,11 +93,144 @@ const Index = () => {
     setAppState('playing');
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    await signOut();
     setUser(null);
     setSessionData(null);
     setAppState('landing');
   };
+
+  // Session choice screen
+  if (appState === 'session-choice' && user) {
+    return (
+      <div className="min-h-screen bg-background relative overflow-hidden flex items-center justify-center p-4">
+        <MatrixBackground />
+        <GlowingOrb size="xl" color="primary" className="-top-64 -left-64" />
+        <GlowingOrb size="lg" color="magenta" className="bottom-0 -right-48" />
+
+        <div className="relative z-10 max-w-2xl w-full space-y-8">
+          <div className="text-center">
+            <h1 className="font-display text-4xl md:text-5xl font-bold text-glow mb-4">
+              Welcome Back, {user.name || user.email.split('@')[0]}
+            </h1>
+            <p className="text-muted-foreground text-lg">
+              Choose how you'd like to proceed
+            </p>
+          </div>
+
+          {isChecking ? (
+            <div className="flex items-center justify-center py-12">
+              <Loader2 className="w-8 h-8 text-primary animate-spin" />
+              <span className="ml-3 text-muted-foreground">Checking for active sessions...</span>
+            </div>
+          ) : (
+            <div className="grid gap-6">
+              {existingSession && (
+                <Card 
+                  className="border-primary/50 bg-card/80 backdrop-blur-xl cursor-pointer hover:border-primary hover:shadow-glow transition-all group"
+                  onClick={handleContinueSession}
+                >
+                  <CardContent className="p-6">
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-3 mb-3">
+                          <div className="w-12 h-12 rounded-lg bg-primary/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <Play className="w-6 h-6 text-primary" />
+                          </div>
+                          <div>
+                            <h3 className="font-display text-xl font-bold text-foreground">
+                              Continue Simulation
+                            </h3>
+                            <p className="text-sm text-muted-foreground">
+                              Resume your active session
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 p-4 rounded-lg bg-background/50">
+                          <div className="text-center">
+                            <div className="flex items-center justify-center gap-1 text-primary mb-1">
+                              <Calendar className="w-4 h-4" />
+                              <span className="font-mono font-bold">{existingSession.currentDay}</span>
+                            </div>
+                            <span className="text-xs text-muted-foreground">Day</span>
+                          </div>
+                          <div className="text-center">
+                            <div className="flex items-center justify-center gap-1 text-accent-green mb-1">
+                              <DollarSign className="w-4 h-4" />
+                              <span className="font-mono font-bold">
+                                {formatCurrency(existingSession.financialValue)}
+                              </span>
+                            </div>
+                            <span className="text-xs text-muted-foreground">Value</span>
+                          </div>
+                          <div className="text-center">
+                            <span className="font-mono font-bold text-accent-amber">{existingSession.dailyPoints}</span>
+                            <span className="text-xs text-muted-foreground block">Points</span>
+                          </div>
+                          <div className="text-center">
+                            <span className="font-mono font-bold text-accent-magenta capitalize">
+                              {existingSession.contextVector.difficulty.toLowerCase().replace('_', ' ')}
+                            </span>
+                            <span className="text-xs text-muted-foreground block">Difficulty</span>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap gap-2">
+                          <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono">
+                            {existingSession.contextVector.country}
+                          </span>
+                          <span className="px-3 py-1 rounded-full bg-accent-cyan/10 text-accent-cyan text-xs font-mono">
+                            {existingSession.contextVector.industry}
+                          </span>
+                        </div>
+                      </div>
+                      <ArrowRight className="w-6 h-6 text-primary opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              <Card 
+                className="border-border bg-card/60 backdrop-blur-xl cursor-pointer hover:border-accent-magenta/50 hover:shadow-[0_0_30px_hsl(320_100%_60%/0.2)] transition-all group"
+                onClick={handleNewSession}
+              >
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-lg bg-accent-magenta/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <Plus className="w-6 h-6 text-accent-magenta" />
+                      </div>
+                      <div>
+                        <h3 className="font-display text-xl font-bold text-foreground">
+                          New Simulation
+                        </h3>
+                        <p className="text-sm text-muted-foreground">
+                          {existingSession 
+                            ? 'Start fresh (this will end your current session)' 
+                            : 'Begin a new leadership challenge'}
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-6 h-6 text-accent-magenta opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          <div className="text-center">
+            <button
+              onClick={handleLogout}
+              className="text-sm text-muted-foreground hover:text-primary transition-colors"
+            >
+              Sign out
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (appState === 'initializing' && user) {
     return <InitializationWizard onComplete={handleInitComplete} />;
@@ -233,3 +414,12 @@ const Index = () => {
 };
 
 export default Index;
+
+function formatCurrency(value: number): string {
+  if (value >= 1000000) {
+    return `$${(value / 1000000).toFixed(1)}M`;
+  } else if (value >= 1000) {
+    return `$${(value / 1000).toFixed(0)}K`;
+  }
+  return `$${value}`;
+}
