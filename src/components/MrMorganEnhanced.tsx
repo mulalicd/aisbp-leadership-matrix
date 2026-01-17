@@ -18,6 +18,7 @@ interface GameContext {
   currentDay?: number;
   financialValue?: number;
   dailyPoints?: number;
+  countryContext?: string;
 }
 
 interface MrMorganEnhancedProps {
@@ -134,15 +135,15 @@ const MrMorganEnhanced = ({ context, currentChallenge, className }: MrMorganEnha
     setChatInput('');
 
     try {
-      // Include rich country context for AI
-      const countryContext = formatCountryContextForAI(countryCode);
-      const response = await askMrMorgan(chatInput, {
-        ...context,
-        countryContext,
-        cultureTips: cultureTips.join('; '),
-        performance: context.dailyPoints && context.dailyPoints > 70 ? 'Strong' : 
-                     context.dailyPoints && context.dailyPoints > 40 ? 'Moderate' : 'Needs Improvement',
-      });
+      // Include rich country context for AI by enriching the question
+      const countryContextInfo = formatCountryContextForAI(countryCode);
+      const performance = context.dailyPoints && context.dailyPoints > 70 ? 'Strong' : 
+                         context.dailyPoints && context.dailyPoints > 40 ? 'Moderate' : 'Needs Improvement';
+      
+      // Enrich the question with country context for better AI responses
+      const enrichedQuestion = `[Country Context: ${countryContextInfo}] [Culture Tips: ${cultureTips.join('; ')}] [Performance: ${performance}] User Question: ${chatInput}`;
+      
+      const response = await askMrMorgan(enrichedQuestion, context);
 
       const assistantMessage: ChatMessage = {
         role: 'assistant',
