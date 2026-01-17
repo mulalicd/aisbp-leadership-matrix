@@ -8,6 +8,7 @@ import FeedbackModal from './FeedbackModal';
 import GlowingOrb from './GlowingOrb';
 import MrMorganEnhanced from './MrMorganEnhanced';
 import EconomicVector from './EconomicVector';
+import GameOverScreen from './GameOverScreen';
 import { useGameSession } from '@/hooks/useGameSession';
 
 interface GameDashboardProps {
@@ -35,6 +36,7 @@ const GameDashboard = ({ user, sessionData, onLogout }: GameDashboardProps) => {
     showFeedback,
     submitDecision,
     closeFeedback,
+    restartGame,
   } = useGameSession(user.id, {
     country: sessionData.country,
     countryCode: sessionData.countryCode || 'US',
@@ -45,6 +47,30 @@ const GameDashboard = ({ user, sessionData, onLogout }: GameDashboardProps) => {
     briefing: sessionData.briefing || '',
     difficultyLevel: sessionData.difficultyLevel,
   });
+
+  // Show Game Over screen when game ends
+  if (gameState.isGameOver) {
+    return (
+      <GameOverScreen
+        finalStats={{
+          daysPlayed: gameState.currentDay - 1,
+          finalFV: gameState.financialValue,
+          peakFV: gameState.peakFV,
+          totalDecisions: gameState.totalDecisions,
+          optimalDecisions: gameState.optimalDecisions,
+          streak: gameState.streak,
+        }}
+        sessionData={{
+          country: sessionData.country,
+          mainSector: sessionData.mainSector,
+          subBranch: sessionData.subBranch,
+          difficultyLevel: sessionData.difficultyLevel,
+        }}
+        onRestart={restartGame}
+        onExit={onLogout}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">

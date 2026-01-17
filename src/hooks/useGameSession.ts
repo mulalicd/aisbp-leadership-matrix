@@ -20,7 +20,11 @@ interface GameState {
   dailyPoints: number;
   financialValue: number;
   isActive: boolean;
+  isGameOver: boolean;
   streak: number;
+  peakFV: number;
+  totalDecisions: number;
+  optimalDecisions: number;
   trendData: Array<{ day: number; fv: number; db: number }>;
 }
 
@@ -50,7 +54,11 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
     dailyPoints: 100,
     financialValue: 1000000,
     isActive: true,
+    isGameOver: false,
     streak: 0,
+    peakFV: 1000000,
+    totalDecisions: 0,
+    optimalDecisions: 0,
     trendData: [{ day: 1, fv: 1000000, db: 100 }],
   });
   
@@ -125,7 +133,11 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
           dailyPoints: existingSession.daily_points,
           financialValue: Number(existingSession.financial_value),
           isActive: existingSession.is_active,
+          isGameOver: false,
           streak: 0,
+          peakFV: Number(existingSession.financial_value),
+          totalDecisions: 0,
+          optimalDecisions: 0,
           trendData: [{ 
             day: existingSession.current_day, 
             fv: Number(existingSession.financial_value), 
@@ -177,7 +189,11 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
         dailyPoints: 100,
         financialValue: initialFV,
         isActive: true,
+        isGameOver: false,
         streak: 0,
+        peakFV: initialFV,
+        totalDecisions: 0,
+        optimalDecisions: 0,
         trendData: [{ day: 1, fv: initialFV, db: 100 }],
       });
 
@@ -373,6 +389,9 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
         dailyPoints: newDb,
         financialValue: Math.floor(newFv),
         streak: newStreak,
+        peakFV: Math.max(prev.peakFV, Math.floor(newFv)),
+        totalDecisions: prev.totalDecisions + 1,
+        optimalDecisions: prev.optimalDecisions + (outcome.is_optimal ? 1 : 0),
         trendData: [...prev.trendData, { day: newDay, fv: Math.floor(newFv), db: newDb }],
       }));
 
@@ -420,16 +439,35 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
         })
         .eq('id', gameState.sessionId);
 
-      setGameState(prev => ({ ...prev, isActive: false }));
+      setGameState(prev => ({ 
+        ...prev, 
+        isActive: false,
+        isGameOver: true,
+      }));
       
-      if (reason === 'GAME_OVER') {
-        toast.error('Game Over - Your company has failed', {
-          description: `You survived ${gameState.currentDay - 1} days.`,
-        });
-      }
     } catch (error) {
       console.error('Error ending game:', error);
     }
+  };
+
+  // Restart game (new session)
+  const restartGame = () => {
+    setGameState({
+      sessionId: null,
+      currentDay: 1,
+      dailyPoints: 100,
+      financialValue: 1000000,
+      isActive: true,
+      isGameOver: false,
+      streak: 0,
+      peakFV: 1000000,
+      totalDecisions: 0,
+      optimalDecisions: 0,
+      trendData: [{ day: 1, fv: 1000000, db: 100 }],
+    });
+    setCurrentChallenge(null);
+    setHiddenOutcomes(null);
+    setIsLoading(true);
   };
 
   // Initialize session on mount
@@ -449,5 +487,6 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
     submitDecision,
     closeFeedback,
     endGame,
+    restartGame,
   };
 };
