@@ -122,7 +122,7 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
         .eq('is_active', true)
         .order('created_at', { ascending: false })
         .limit(1)
-        .single();
+        .maybeSingle();
 
       if (existingSession && !fetchError) {
         // Resume existing session
@@ -215,7 +215,7 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
         .select('*')
         .eq('session_id', sessionId)
         .eq('challenge_day', day)
-        .single();
+        .maybeSingle();
 
       if (existingChallenge && !error) {
         setCurrentChallenge({
@@ -330,6 +330,11 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
     C: { db_change: 12, fv_impact_percent: -2, is_optimal: false, functional_consequence: 'Conservative but may miss opportunity' },
   });
 
+  // Helper: Check if game is over
+  const checkGameOver = (fv: number, db: number): boolean => {
+    return fv <= 0 || db <= 0;
+  };
+
   // Submit decision
   const submitDecision = async (optionId: string) => {
     if (!gameState.sessionId || !currentChallenge || !hiddenOutcomes) return;
@@ -338,18 +343,22 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
       setIsSubmitting(true);
 
       const outcome = hiddenOutcomes[optionId];
-      if (!outcome) throw new Error('Invalid option selected');
+      if (!outcome) {
+        console.error('Invalid option selected:', optionId);
+        toast.error('Invalid option selected');
+        return;
+      }
 
-      // Calculate new values
-      const dbChange = outcome.db_change;
-      const fvChange = outcome.fv_impact_percent;
+      // Calculate new values with safe defaults
+      const dbChange = outcome.db_change ?? 0;
+      const fvChange = outcome.fv_impact_percent ?? 0;
       const newDb = Math.max(0, Math.min(100, gameState.dailyPoints + dbChange));
       const newFv = Math.max(0, gameState.financialValue + (gameState.financialValue * fvChange / 100));
       const newDay = gameState.currentDay + 1;
       const newStreak = outcome.is_optimal ? gameState.streak + 1 : 0;
 
-      // Check for game over
-      if (newFv <= 0 || newDb <= 0) {
+      // Check for game over condition
+      if (checkGameOver(newFv, newDb)) {
         await endGame('GAME_OVER');
         return;
       }

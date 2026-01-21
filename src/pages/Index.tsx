@@ -30,6 +30,17 @@ interface SessionData {
   difficultyLevel: string;
 }
 
+// Maps wizard output to session data format
+interface WizardOutput {
+  country: string;
+  countryData?: { code: string; currencySymbol: string };
+  mainSector: string;
+  sectorData?: { code: string };
+  subBranch: string;
+  specificContext: string;
+  difficultyLevel: string;
+}
+
 const Index = () => {
   const [appState, setAppState] = useState<AppState>('landing');
   const [showAuth, setShowAuth] = useState(false);
@@ -88,8 +99,19 @@ const Index = () => {
     setAppState('initializing');
   };
 
-  const handleInitComplete = (data: SessionData) => {
-    setSessionData(data);
+  const handleInitComplete = (wizardData: WizardOutput) => {
+    // Map wizard output to session data format
+    const sessionData: SessionData = {
+      country: wizardData.country,
+      countryCode: wizardData.countryData?.code,
+      currencySymbol: wizardData.countryData?.currencySymbol,
+      mainSector: wizardData.sectorData?.code || wizardData.mainSector,
+      sectorCode: wizardData.sectorData?.code,
+      subBranch: wizardData.subBranch,
+      briefing: wizardData.specificContext,
+      difficultyLevel: wizardData.difficultyLevel,
+    };
+    setSessionData(sessionData);
     setAppState('playing');
   };
 
