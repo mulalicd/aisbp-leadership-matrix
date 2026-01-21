@@ -113,6 +113,10 @@ export default {
           "0%, 100%": { opacity: "1" },
           "50%": { opacity: "0.7" },
         },
+        "wiggle": {
+          "0%, 100%": { transform: "rotate(-1deg)" },
+          "50%": { transform: "rotate(1deg)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -125,6 +129,7 @@ export default {
         "scale-in": "scale-in 0.3s ease-out forwards",
         "border-flow": "border-flow 4s ease infinite",
         "data-pulse": "data-pulse 1.5s ease-in-out infinite",
+        "wiggle": "wiggle 0.5s ease-in-out",
       },
       backgroundImage: {
         "gradient-radial": "radial-gradient(var(--tw-gradient-stops))",

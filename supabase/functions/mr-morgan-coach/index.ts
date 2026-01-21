@@ -35,11 +35,42 @@ serve(async (req) => {
   }
 
   try {
-    const { messages, context } = await req.json();
+    let requestBody;
+    try {
+      requestBody = await req.json();
+    } catch (parseErr) {
+      console.error('Failed to parse request body:', parseErr);
+      return new Response(JSON.stringify({ 
+        error: 'Invalid request body',
+        code: 'INVALID_REQUEST'
+      }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const { messages, context } = requestBody;
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     
     if (!LOVABLE_API_KEY) {
-      throw new Error('LOVABLE_API_KEY is not configured');
+      console.error('LOVABLE_API_KEY is not configured');
+      return new Response(JSON.stringify({ 
+        error: 'AI service not configured',
+        code: 'CONFIG_ERROR'
+      }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (!messages || !Array.isArray(messages) || messages.length === 0) {
+      return new Response(JSON.stringify({ 
+        error: 'Messages are required',
+        code: 'MISSING_MESSAGES'
+      }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     // Build context-aware system prompt

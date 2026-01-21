@@ -184,6 +184,7 @@ const GameDashboard = ({ user, sessionData, onLogout }: GameDashboardProps) => {
       <MrMorganEnhanced
         context={{
           country: sessionData.country,
+          countryCode: sessionData.countryCode || 'US',
           industry: sessionData.mainSector,
           specialization: sessionData.subBranch,
           briefing: sessionData.briefing,

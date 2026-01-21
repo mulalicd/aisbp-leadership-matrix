@@ -61,15 +61,42 @@ serve(async (req) => {
   }
 
   try {
-    const { context, currentDay } = await req.json();
+    let requestBody;
+    try {
+      requestBody = await req.json();
+    } catch (parseErr) {
+      console.error('Failed to parse request body:', parseErr);
+      return new Response(JSON.stringify({ 
+        error: 'Invalid request body',
+        code: 'INVALID_REQUEST'
+      }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    const { context, currentDay } = requestBody;
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     
     if (!LOVABLE_API_KEY) {
-      throw new Error('LOVABLE_API_KEY is not configured');
+      console.error('LOVABLE_API_KEY is not configured');
+      return new Response(JSON.stringify({ 
+        error: 'AI service not configured',
+        code: 'CONFIG_ERROR'
+      }), {
+        status: 500,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     if (!context) {
-      throw new Error('Context is required for challenge generation');
+      return new Response(JSON.stringify({ 
+        error: 'Context is required for challenge generation',
+        code: 'MISSING_CONTEXT'
+      }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
     }
 
     console.log('Challenge generation request:', { 
