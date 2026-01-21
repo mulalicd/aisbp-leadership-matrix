@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Zap, Shield, TrendingUp, Users, Play, Plus, Calendar, DollarSign, Loader2 } from 'lucide-react';
+import { ArrowRight, Zap, Shield, TrendingUp, Users, Play, Plus, Calendar, DollarSign, Loader2, Trophy } from 'lucide-react';
 import MatrixBackground from '@/components/MatrixBackground';
 import GlowingOrb from '@/components/GlowingOrb';
 import AuthModal from '@/components/AuthModal';
 import InitializationWizard from '@/components/InitializationWizard';
 import GameDashboard from '@/components/GameDashboard';
 import MrMorgan from '@/components/MrMorgan';
+import Leaderboard from '@/components/Leaderboard';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
 import { useExistingSession } from '@/hooks/useExistingSession';
@@ -44,6 +45,7 @@ interface WizardOutput {
 const Index = () => {
   const [appState, setAppState] = useState<AppState>('landing');
   const [showAuth, setShowAuth] = useState(false);
+  const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [sessionData, setSessionData] = useState<SessionData | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -241,7 +243,16 @@ const Index = () => {
             </div>
           )}
 
-          <div className="text-center">
+          <div className="flex items-center justify-center gap-4">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowLeaderboard(true)}
+              className="gap-2"
+            >
+              <Trophy className="w-4 h-4" />
+              Leaderboard
+            </Button>
             <button
               onClick={handleLogout}
               className="text-sm text-muted-foreground hover:text-primary transition-colors"
@@ -250,6 +261,8 @@ const Index = () => {
             </button>
           </div>
         </div>
+
+        {showLeaderboard && <Leaderboard onClose={() => setShowLeaderboard(false)} />}
       </div>
     );
   }
@@ -291,14 +304,27 @@ const Index = () => {
           </span>
         </div>
         
-        <Button
-          variant="outline"
-          onClick={() => setShowAuth(true)}
-          className="hidden sm:flex"
-        >
-          Operator Access
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowLeaderboard(true)}
+            className="gap-2"
+          >
+            <Trophy className="w-4 h-4" />
+            <span className="hidden sm:inline">Leaderboard</span>
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => setShowAuth(true)}
+            className="hidden sm:flex"
+          >
+            Operator Access
+          </Button>
+        </div>
       </nav>
+
+      {showLeaderboard && <Leaderboard onClose={() => setShowLeaderboard(false)} />}
 
       {/* Hero section */}
       <main className="relative z-10 container mx-auto px-4 pt-12 md:pt-24 pb-20">

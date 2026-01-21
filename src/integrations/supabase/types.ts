@@ -56,6 +56,13 @@ export type Database = {
             referencedRelation: "game_sessions"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "challenges_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "leaderboard_entries"
+            referencedColumns: ["session_id"]
+          },
         ]
       }
       decisions: {
@@ -106,6 +113,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "game_sessions"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "decisions_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "leaderboard_entries"
+            referencedColumns: ["session_id"]
           },
         ]
       }
@@ -216,7 +230,21 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      leaderboard_entries: {
+        Row: {
+          accuracy_percent: number | null
+          country: string | null
+          days_survived: number | null
+          difficulty: string | null
+          display_name: string | null
+          end_time: string | null
+          financial_value: number | null
+          industry: string | null
+          session_id: string | null
+          total_decisions: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never
