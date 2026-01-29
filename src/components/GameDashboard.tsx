@@ -66,6 +66,8 @@ const GameDashboard = ({ user, sessionData, onLogout }: GameDashboardProps) => {
           subBranch: sessionData.subBranch,
           difficultyLevel: sessionData.difficultyLevel,
         }}
+        userId={user.id}
+        sessionId={gameState.sessionId}
         onRestart={restartGame}
         onExit={onLogout}
       />
