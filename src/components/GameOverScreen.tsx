@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import GlowingOrb from './GlowingOrb';
+import FeedbackSurvey from './FeedbackSurvey';
 
 interface GameOverScreenProps {
   finalStats: {
@@ -20,12 +21,16 @@ interface GameOverScreenProps {
     subBranch: string;
     difficultyLevel: string;
   };
+  userId?: string;
+  sessionId?: string;
   onRestart: () => void;
   onExit: () => void;
 }
 
-const GameOverScreen = ({ finalStats, sessionData, onRestart, onExit }: GameOverScreenProps) => {
+const GameOverScreen = ({ finalStats, sessionData, userId, sessionId, onRestart, onExit }: GameOverScreenProps) => {
   const [showContent, setShowContent] = useState(false);
+  const [showSurvey, setShowSurvey] = useState(true);
+  const [surveyCompleted, setSurveyCompleted] = useState(false);
   const [animatedValues, setAnimatedValues] = useState({
     days: 0,
     fv: 0,
@@ -65,6 +70,29 @@ const GameOverScreen = ({ finalStats, sessionData, onRestart, onExit }: GameOver
 
     return () => clearInterval(timer);
   }, [finalStats, accuracyRate]);
+
+  // Show survey first if not completed
+  if (showSurvey && !surveyCompleted) {
+    return (
+      <div className="min-h-screen bg-background relative overflow-hidden flex items-center justify-center p-4">
+        <GlowingOrb size="xl" color="primary" className="-top-96 -right-96 opacity-40" pulse />
+        <GlowingOrb size="lg" color="magenta" className="-bottom-64 -left-64 opacity-30" pulse />
+        <div className="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.1)_50%)] bg-[length:100%_4px] pointer-events-none opacity-20" />
+        
+        <FeedbackSurvey
+          userId={userId}
+          sessionId={sessionId}
+          onComplete={() => {
+            setSurveyCompleted(true);
+            setShowSurvey(false);
+          }}
+          onSkip={() => {
+            setShowSurvey(false);
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background relative overflow-hidden flex items-center justify-center p-4">

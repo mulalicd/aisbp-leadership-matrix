@@ -228,6 +228,42 @@ export type Database = {
         }
         Relationships: []
       }
+      survey_responses: {
+        Row: {
+          created_at: string
+          difficulty_feedback: string | null
+          favorite_aspect: string | null
+          id: string
+          improvement_suggestion: string | null
+          satisfaction_rating: number
+          session_id: string | null
+          user_id: string
+          would_recommend: boolean | null
+        }
+        Insert: {
+          created_at?: string
+          difficulty_feedback?: string | null
+          favorite_aspect?: string | null
+          id?: string
+          improvement_suggestion?: string | null
+          satisfaction_rating: number
+          session_id?: string | null
+          user_id: string
+          would_recommend?: boolean | null
+        }
+        Update: {
+          created_at?: string
+          difficulty_feedback?: string | null
+          favorite_aspect?: string | null
+          id?: string
+          improvement_suggestion?: string | null
+          satisfaction_rating?: number
+          session_id?: string | null
+          user_id?: string
+          would_recommend?: boolean | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       leaderboard_entries: {
