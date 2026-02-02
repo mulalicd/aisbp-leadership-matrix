@@ -54,10 +54,9 @@ const FeedbackSurvey = ({ userId, sessionId, onComplete, onSkip }: FeedbackSurve
         would_recommend: wouldRecommend,
       };
 
-      // Use raw SQL insert via RPC or direct table access
       const { error } = await supabase
-        .from('survey_responses' as any)
-        .insert(payload as any);
+        .from('survey_responses')
+        .insert(payload);
 
       if (error) throw error;
 

@@ -14,6 +14,16 @@ import { useExistingSession } from '@/hooks/useExistingSession';
 
 type AppState = 'landing' | 'session-choice' | 'initializing' | 'playing';
 
+// Helper function for formatting currency values
+function formatCurrency(value: number): string {
+  if (value >= 1000000) {
+    return `$${(value / 1000000).toFixed(1)}M`;
+  } else if (value >= 1000) {
+    return `$${(value / 1000).toFixed(0)}K`;
+  }
+  return `$${value}`;
+}
+
 interface User {
   id?: string;
   email: string;
@@ -462,12 +472,3 @@ const Index = () => {
 };
 
 export default Index;
-
-function formatCurrency(value: number): string {
-  if (value >= 1000000) {
-    return `$${(value / 1000000).toFixed(1)}M`;
-  } else if (value >= 1000) {
-    return `$${(value / 1000).toFixed(0)}K`;
-  }
-  return `$${value}`;
-}
