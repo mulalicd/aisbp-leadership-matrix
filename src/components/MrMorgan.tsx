@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, forwardRef } from 'react';
 import mrMorganImage from '@/assets/MrMorgan.png';
 import { MessageCircle, X, Sparkles, Send, Mic, Volume2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,7 @@ interface MrMorganProps {
   isThinking?: boolean;
 }
 
-const MrMorgan = ({ 
+const MrMorgan = forwardRef<HTMLDivElement, MrMorganProps>(({ 
   message, 
   isVisible = true, 
   onAskHelp, 
@@ -22,7 +22,7 @@ const MrMorgan = ({
   className = '',
   onSendMessage,
   isThinking = false,
-}: MrMorganProps) => {
+}, ref) => {
   const [showMessage, setShowMessage] = useState(true);
   const [currentMessage, setCurrentMessage] = useState(message);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -442,6 +442,8 @@ const MrMorgan = ({
       </button>
     </div>
   );
-};
+});
+
+MrMorgan.displayName = 'MrMorgan';
 
 export default MrMorgan;
