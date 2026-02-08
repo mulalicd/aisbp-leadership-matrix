@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 
 interface GameContext {
@@ -81,31 +81,74 @@ export const useMrMorgan = () => {
 
 export const useChallengeGenerator = () => {
   const [isGenerating, setIsGenerating] = useState(false);
+  const inflightRef = useRef<Promise<Challenge> | null>(null);
+  const lastRequestKey = useRef<string>('');
 
-  const generateChallenge = async (context: GameContext, currentDay: number): Promise<Challenge> => {
+  const generateChallenge = useCallback(async (context: GameContext, currentDay: number): Promise<Challenge> => {
+    // Deduplication: if the same request is already in-flight, reuse it
+    const requestKey = `${context.country}-${context.industry}-${context.difficulty}-${currentDay}`;
+    
+    if (inflightRef.current && lastRequestKey.current === requestKey) {
+      console.log('Challenge generation already in-flight, reusing existing request');
+      return inflightRef.current;
+    }
+
+    lastRequestKey.current = requestKey;
     setIsGenerating(true);
 
-    try {
-      const { data, error } = await supabase.functions.invoke('generate-challenge', {
-        body: {
-          context,
-          currentDay,
-        },
-      });
+    const doGenerate = async (): Promise<Challenge> => {
+      const maxRetries = 2;
+      let lastError: Error | null = null;
 
-      if (error) {
-        console.error('Challenge generation error:', error);
-        throw new Error(error.message || 'Failed to generate challenge');
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        if (attempt > 0) {
+          // Exponential backoff: 2s, 4s
+          const delay = Math.pow(2, attempt) * 1000;
+          console.log(`Retry attempt ${attempt}, waiting ${delay}ms...`);
+          await new Promise(resolve => setTimeout(resolve, delay));
+        }
+
+        try {
+          const { data, error } = await supabase.functions.invoke('generate-challenge', {
+            body: { context, currentDay },
+          });
+
+          if (error) {
+            // Check if rate limited
+            if (error.message?.includes('429') || error.message?.includes('rate limit')) {
+              lastError = new Error('Rate limited');
+              continue; // retry
+            }
+            throw new Error(error.message || 'Failed to generate challenge');
+          }
+
+          if (data?.challenge) {
+            return data.challenge;
+          }
+
+          throw new Error('No challenge data in response');
+        } catch (err: any) {
+          lastError = err;
+          // Only retry on rate limit or transient errors
+          if (err.message?.includes('429') || err.message?.includes('rate limit') || err.message?.includes('parse')) {
+            continue;
+          }
+          throw err;
+        }
       }
 
-      return data.challenge;
-    } catch (error) {
-      console.error('Error generating challenge:', error);
-      throw error;
-    } finally {
+      throw lastError || new Error('Failed to generate challenge after retries');
+    };
+
+    const promise = doGenerate().finally(() => {
       setIsGenerating(false);
-    }
-  };
+      inflightRef.current = null;
+      lastRequestKey.current = '';
+    });
+
+    inflightRef.current = promise;
+    return promise;
+  }, []);
 
   return {
     generateChallenge,

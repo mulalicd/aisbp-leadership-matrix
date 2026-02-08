@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useChallengeGenerator } from './useAI';
 import { toast } from 'sonner';
@@ -69,6 +69,7 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
   const [feedbackData, setFeedbackData] = useState<any>(null);
   const [showFeedback, setShowFeedback] = useState(false);
 
+  const initializingRef = useRef(false);
   const { generateChallenge, isGenerating } = useChallengeGenerator();
 
   // Calculate initial financial value based on country and sector
@@ -109,7 +110,8 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
 
   // Initialize or resume game session
   const initializeSession = useCallback(async () => {
-    if (!userId) return;
+    if (!userId || initializingRef.current) return;
+    initializingRef.current = true;
 
     try {
       setIsLoading(true);
@@ -203,6 +205,8 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
     } catch (error) {
       console.error('Session initialization error:', error);
       toast.error('Failed to initialize game session');
+    } finally {
+      initializingRef.current = false;
     }
   }, [userId, sessionData, calculateInitialFV]);
 
