@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+/// <reference types="https://esm.sh/@supabase/functions-js/src/edge-runtime.d.ts" />
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -35,7 +35,7 @@ IMPORTANT RULES:
 - Reference the user's specific context and specialization
 - Make challenges progressively harder based on difficulty level
 
-OUTPUT FORMAT (JSON):
+OUTPUT FORMAT (strict JSON, no markdown wrapping):
 {
   "title": "URGENT BOARD MEMO: [Title]",
   "narrative": "Full challenge narrative...",
@@ -55,7 +55,71 @@ OUTPUT FORMAT (JSON):
   "optimal_rationale": "Internal explanation for why the optimal choice works..."
 }`;
 
-serve(async (req) => {
+function extractJSON(content: string): any {
+  // Try direct parse first
+  try {
+    return JSON.parse(content);
+  } catch (_) { /* continue */ }
+
+  // Try extracting from markdown code blocks
+  const codeBlockMatch = content.match(/```(?:json)?\s*\n?([\s\S]*?)\n?\s*```/);
+  if (codeBlockMatch) {
+    try {
+      return JSON.parse(codeBlockMatch[1].trim());
+    } catch (_) { /* continue */ }
+  }
+
+  // Try finding JSON object boundaries
+  const firstBrace = content.indexOf('{');
+  const lastBrace = content.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    try {
+      return JSON.parse(content.substring(firstBrace, lastBrace + 1));
+    } catch (_) { /* continue */ }
+  }
+
+  throw new Error('Could not extract valid JSON from response');
+}
+
+async function callAIWithRetry(body: any, apiKey: string, maxRetries = 2): Promise<any> {
+  let lastError: Error | null = null;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    if (attempt > 0) {
+      const delay = Math.pow(2, attempt) * 1000; // 2s, 4s
+      console.log(`AI Gateway retry attempt ${attempt}, waiting ${delay}ms`);
+      await new Promise(r => setTimeout(r, delay));
+    }
+
+    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (response.ok) {
+      return await response.json();
+    }
+
+    const errorText = await response.text();
+
+    if (response.status === 429) {
+      console.warn(`AI Gateway rate limited (attempt ${attempt}):`, errorText);
+      lastError = new Error('Rate limited');
+      continue; // retry
+    }
+
+    // Non-retryable error
+    throw new Error(`AI Gateway error: ${response.status} - ${errorText}`);
+  }
+
+  throw lastError || new Error('AI Gateway failed after retries');
+}
+
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
@@ -64,11 +128,9 @@ serve(async (req) => {
     let requestBody;
     try {
       requestBody = await req.json();
-    } catch (parseErr) {
-      console.error('Failed to parse request body:', parseErr);
+    } catch (_) {
       return new Response(JSON.stringify({ 
-        error: 'Invalid request body',
-        code: 'INVALID_REQUEST'
+        error: 'Invalid request body', code: 'INVALID_REQUEST'
       }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -79,10 +141,8 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     
     if (!LOVABLE_API_KEY) {
-      console.error('LOVABLE_API_KEY is not configured');
       return new Response(JSON.stringify({ 
-        error: 'AI service not configured',
-        code: 'CONFIG_ERROR'
+        error: 'AI service not configured', code: 'CONFIG_ERROR'
       }), {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -91,8 +151,7 @@ serve(async (req) => {
 
     if (!context) {
       return new Response(JSON.stringify({ 
-        error: 'Context is required for challenge generation',
-        code: 'MISSING_CONTEXT'
+        error: 'Context is required', code: 'MISSING_CONTEXT'
       }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -109,7 +168,7 @@ serve(async (req) => {
     const userPrompt = `Generate a CEO-level business challenge for:
 
 CONTEXT:
-- Country: ${context.country} (include local regulations, economic conditions, cultural factors)
+- Country: ${context.country}
 - Industry: ${context.industry}
 - Specialization: ${context.specialization || 'General'}
 - User's Business Context: ${context.briefing || 'Not provided'}
@@ -117,85 +176,48 @@ CONTEXT:
 - Simulation Day: ${currentDay || 1}
 - Previous Performance: ${context.performance || 'New simulation'}
 
-REQUIREMENTS:
-- Make the challenge HIGHLY SPECIFIC to the user's country and industry
-- Include current 2024-2025 business trends relevant to their sector
-- Reference how global CEOs have handled similar challenges
-- Create 3-4 strategic options with genuine trade-offs
-- Set urgency based on the situation (more critical = higher stakes)
+Generate the challenge now. Return ONLY valid JSON, no markdown.`;
 
-Generate the challenge now in the specified JSON format.`;
+    const data = await callAIWithRetry({
+      model: 'google/gemini-2.5-flash',
+      messages: [
+        { role: 'system', content: CHALLENGE_SYSTEM_PROMPT },
+        { role: 'user', content: userPrompt },
+      ],
+      temperature: 0.8,
+      max_tokens: 2048,
+    }, LOVABLE_API_KEY);
 
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
-        messages: [
-          { role: 'system', content: CHALLENGE_SYSTEM_PROMPT },
-          { role: 'user', content: userPrompt },
-        ],
-        temperature: 0.8,
-        max_tokens: 2048,
-      }),
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('AI Gateway error:', response.status, errorText);
-      
-      if (response.status === 429) {
-        return new Response(JSON.stringify({ 
-          error: 'Challenge generation rate limited. Please wait a moment.',
-          code: 'RATE_LIMITED'
-        }), {
-          status: 429,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
-
-      throw new Error(`AI Gateway error: ${response.status}`);
-    }
-
-    const data = await response.json();
     const content = data.choices?.[0]?.message?.content;
 
-    // Parse the JSON response
-    let challenge;
-    try {
-      // Extract JSON from potential markdown code blocks
-      const jsonMatch = content.match(/```json\n?([\s\S]*?)\n?```/) || 
-                       content.match(/```\n?([\s\S]*?)\n?```/) ||
-                       [null, content];
-      challenge = JSON.parse(jsonMatch[1] || content);
-    } catch (parseError) {
-      console.error('Failed to parse challenge JSON:', parseError);
-      console.error('Raw content:', content);
-      throw new Error('Failed to parse challenge response');
+    if (!content) {
+      throw new Error('Empty response from AI');
     }
+
+    const challenge = extractJSON(content);
 
     console.log('Challenge generated successfully:', challenge.title);
 
-    // Separate hidden outcomes from the response to client
     const { hidden_outcomes, optimal_rationale, ...clientChallenge } = challenge;
 
     return new Response(JSON.stringify({ 
       challenge: clientChallenge,
-      _internal: { hidden_outcomes, optimal_rationale } // For backend processing only
+      _internal: { hidden_outcomes, optimal_rationale }
     }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
 
   } catch (error) {
     console.error('Challenge generation error:', error);
+    
+    const message = error instanceof Error ? error.message : 'Failed to generate challenge';
+    const isRateLimit = message.includes('Rate limited');
+    
     return new Response(JSON.stringify({ 
-      error: error instanceof Error ? error.message : 'Failed to generate challenge',
-      code: 'ERROR'
+      error: isRateLimit ? 'Challenge generation rate limited. Please wait a moment.' : message,
+      code: isRateLimit ? 'RATE_LIMITED' : 'ERROR'
     }), {
-      status: 500,
+      status: isRateLimit ? 429 : 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
