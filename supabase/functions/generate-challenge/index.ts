@@ -56,29 +56,54 @@ OUTPUT FORMAT (strict JSON, no markdown wrapping):
 }`;
 
 function extractJSON(content: string): any {
-  // Try direct parse first
+  // Step 1: Remove markdown code blocks
+  let cleaned = content
+    .replace(/```json\s*/gi, '')
+    .replace(/```\s*/g, '')
+    .trim();
+
+  // Step 2: Try direct parse
   try {
-    return JSON.parse(content);
+    return JSON.parse(cleaned);
   } catch (_) { /* continue */ }
 
-  // Try extracting from markdown code blocks
-  const codeBlockMatch = content.match(/```(?:json)?\s*\n?([\s\S]*?)\n?\s*```/);
-  if (codeBlockMatch) {
-    try {
-      return JSON.parse(codeBlockMatch[1].trim());
-    } catch (_) { /* continue */ }
+  // Step 3: Find JSON boundaries
+  const jsonStart = cleaned.indexOf('{');
+  const jsonEnd = cleaned.lastIndexOf('}');
+  if (jsonStart === -1 || jsonEnd === -1 || jsonEnd <= jsonStart) {
+    throw new Error('No JSON object found in response');
   }
+  cleaned = cleaned.substring(jsonStart, jsonEnd + 1);
 
-  // Try finding JSON object boundaries
-  const firstBrace = content.indexOf('{');
-  const lastBrace = content.lastIndexOf('}');
-  if (firstBrace !== -1 && lastBrace > firstBrace) {
-    try {
-      return JSON.parse(content.substring(firstBrace, lastBrace + 1));
-    } catch (_) { /* continue */ }
+  // Step 4: Try parse the extracted object
+  try {
+    return JSON.parse(cleaned);
+  } catch (_) { /* continue */ }
+
+  // Step 5: Repair common issues
+  cleaned = cleaned
+    .replace(/,\s*}/g, '}')       // trailing commas in objects
+    .replace(/,\s*]/g, ']')       // trailing commas in arrays
+    .replace(/[\x00-\x1F\x7F]/g, ' '); // control characters -> spaces
+
+  // Step 6: Fix truncated JSON by balancing braces/brackets
+  let braceBalance = 0;
+  let bracketBalance = 0;
+  for (const char of cleaned) {
+    if (char === '{') braceBalance++;
+    if (char === '}') braceBalance--;
+    if (char === '[') bracketBalance++;
+    if (char === ']') bracketBalance--;
   }
+  if (bracketBalance > 0) cleaned += ']'.repeat(bracketBalance);
+  if (braceBalance > 0) cleaned += '}'.repeat(braceBalance);
 
-  throw new Error('Could not extract valid JSON from response');
+  try {
+    return JSON.parse(cleaned);
+  } catch (finalError) {
+    console.error('JSON repair failed. First 500 chars:', cleaned.substring(0, 500));
+    throw new Error('Could not extract valid JSON from response after repair attempts');
+  }
 }
 
 async function callAIWithRetry(body: any, apiKey: string, maxRetries = 2): Promise<any> {
