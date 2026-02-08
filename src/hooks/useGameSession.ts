@@ -70,6 +70,9 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
   const [showFeedback, setShowFeedback] = useState(false);
 
   const initializingRef = useRef(false);
+  const sessionInitializedRef = useRef(false);
+  const sessionDataRef = useRef(sessionData);
+  sessionDataRef.current = sessionData;
   const { generateChallenge, isGenerating } = useChallengeGenerator();
 
   // Calculate initial financial value based on country and sector
@@ -110,7 +113,7 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
 
   // Initialize or resume game session
   const initializeSession = useCallback(async () => {
-    if (!userId || initializingRef.current) return;
+    if (!userId || initializingRef.current || sessionInitializedRef.current) return;
     initializingRef.current = true;
 
     try {
@@ -207,8 +210,9 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
       toast.error('Failed to initialize game session');
     } finally {
       initializingRef.current = false;
+      sessionInitializedRef.current = true;
     }
-  }, [userId, sessionData, calculateInitialFV]);
+  }, [userId, calculateInitialFV]);
 
   // Load existing challenge or generate new one
   const loadOrGenerateChallenge = async (sessionId: string, day: number) => {
@@ -465,6 +469,7 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
 
   // Restart game (new session)
   const restartGame = () => {
+    sessionInitializedRef.current = false;
     setGameState({
       sessionId: null,
       currentDay: 1,
@@ -485,10 +490,10 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
 
   // Initialize session on mount
   useEffect(() => {
-    if (userId && sessionData) {
+    if (userId) {
       initializeSession();
     }
-  }, [userId, sessionData, initializeSession]);
+  }, [userId, initializeSession]);
 
   return {
     gameState,
