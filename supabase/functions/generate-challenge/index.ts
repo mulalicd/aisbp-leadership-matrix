@@ -219,7 +219,31 @@ Generate the challenge now. Return ONLY valid JSON, no markdown.`;
       throw new Error('Empty response from AI');
     }
 
-    const challenge = extractJSON(content);
+    console.log('Raw AI response (first 300 chars):', content.substring(0, 300));
+
+    let challenge: any;
+    try {
+      challenge = extractJSON(content);
+    } catch (firstErr) {
+      // Retry once with a very strict prompt
+      console.warn('First parse failed, retrying with strict prompt:', (firstErr as Error).message);
+      const retryData = await callAIWithRetry({
+        model: 'google/gemini-2.5-flash',
+        messages: [
+          { role: 'system', content: CHALLENGE_SYSTEM_PROMPT },
+          { role: 'user', content: userPrompt },
+          { role: 'assistant', content: content },
+          { role: 'user', content: 'Your previous response was not valid JSON. Please respond with ONLY a raw JSON object, no markdown, no explanation, no text before or after. Start with { and end with }.' },
+        ],
+        temperature: 0.5,
+        max_tokens: 2048,
+      }, LOVABLE_API_KEY);
+
+      const retryContent = retryData.choices?.[0]?.message?.content;
+      if (!retryContent) throw new Error('Empty retry response from AI');
+      console.log('Retry AI response (first 300 chars):', retryContent.substring(0, 300));
+      challenge = extractJSON(retryContent);
+    }
 
     console.log('Challenge generated successfully:', challenge.title);
 
