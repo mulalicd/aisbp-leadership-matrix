@@ -1,12 +1,14 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
+import { XAxis, YAxis, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
 import { TrendingUp } from 'lucide-react';
 
 interface TrendChartProps {
   data: Array<{
     day: number;
-    fv: number;
-    db: number;
+    cash: number;
+    stability: number;
+    reputation: number;
+    risk: number;
   }>;
 }
 
@@ -20,7 +22,7 @@ const TrendChart = ({ data }: TrendChartProps) => {
           </div>
           <div>
             <CardTitle className="text-base font-display">Value Trajectory</CardTitle>
-            <p className="text-xs text-muted-foreground">Financial performance over time</p>
+            <p className="text-xs text-muted-foreground">Cash & stability over time</p>
           </div>
         </div>
       </CardHeader>
@@ -29,7 +31,7 @@ const TrendChart = ({ data }: TrendChartProps) => {
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
               <defs>
-                <linearGradient id="fvGradient" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id="cashGradient" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="hsl(200, 100%, 50%)" stopOpacity={0.3} />
                   <stop offset="95%" stopColor="hsl(200, 100%, 50%)" stopOpacity={0} />
                 </linearGradient>
@@ -57,15 +59,18 @@ const TrendChart = ({ data }: TrendChartProps) => {
                 }}
                 labelStyle={{ color: 'hsl(210, 40%, 96%)' }}
                 itemStyle={{ color: 'hsl(200, 100%, 50%)' }}
-                formatter={(value: number) => [`$${value.toLocaleString()}`, 'FV']}
+                formatter={(value: number, name: string) => {
+                  if (name === 'cash') return [`$${value.toLocaleString()}`, 'Cash'];
+                  return [value, name];
+                }}
                 labelFormatter={(label) => `Day ${label}`}
               />
               <Area
                 type="monotone"
-                dataKey="fv"
+                dataKey="cash"
                 stroke="hsl(200, 100%, 50%)"
                 strokeWidth={2}
-                fill="url(#fvGradient)"
+                fill="url(#cashGradient)"
               />
             </AreaChart>
           </ResponsiveContainer>

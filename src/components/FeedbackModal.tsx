@@ -1,9 +1,10 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { TrendingUp, TrendingDown, Minus, ArrowRight, FileText, Award, AlertTriangle, BarChart3 } from 'lucide-react';
+import { TrendingUp, TrendingDown, Minus, ArrowRight, FileText, Award, AlertTriangle, BarChart3, Skull, Sparkles, DollarSign, Shield, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import AnimatedCounter from './AnimatedCounter';
+import type { AnswerClassification } from '@/hooks/useGameSession';
 
 interface FeedbackModalProps {
   isOpen: boolean;
@@ -11,13 +12,42 @@ interface FeedbackModalProps {
   feedback: {
     title: string;
     narrative: string;
-    dbChange: number;
-    fvChange: number;
-    newDb: number;
-    newFv: number;
-    isOptimal: boolean;
+    classification: AnswerClassification;
+    cashChange: number;
+    stabilityChange: number;
+    reputationChange: number;
+    riskChange: number;
+    newCash: number;
+    newStability: number;
+    newReputation: number;
+    newRisk: number;
+    excellenceBonus: boolean;
+    bankruptcy: boolean;
+    correctStreak: number;
+    wrongStreak: number;
   } | null;
 }
+
+const classificationConfig: Record<AnswerClassification, { 
+  color: string; bgColor: string; borderColor: string; icon: typeof Award; label: string; stampText: string 
+}> = {
+  TOP_CORRECT: { 
+    color: 'text-accent-green', bgColor: 'bg-accent-green/10', borderColor: 'border-accent-green/30',
+    icon: Award, label: 'Strategic Mastery', stampText: 'OPTIMAL' 
+  },
+  CORRECT: { 
+    color: 'text-primary', bgColor: 'bg-primary/10', borderColor: 'border-primary/30',
+    icon: TrendingUp, label: 'Sound Decision', stampText: 'EFFECTIVE' 
+  },
+  PARTIALLY_CORRECT: { 
+    color: 'text-accent-amber', bgColor: 'bg-accent-amber/10', borderColor: 'border-accent-amber/30',
+    icon: AlertTriangle, label: 'Mixed Results', stampText: 'SUBOPTIMAL' 
+  },
+  WRONG: { 
+    color: 'text-destructive', bgColor: 'bg-destructive/10', borderColor: 'border-destructive/30',
+    icon: Skull, label: 'Strategic Error', stampText: 'FAILED' 
+  },
+};
 
 const FeedbackModal = ({ isOpen, onClose, feedback }: FeedbackModalProps) => {
   const [animationPhase, setAnimationPhase] = useState(0);
@@ -27,62 +57,54 @@ const FeedbackModal = ({ isOpen, onClose, feedback }: FeedbackModalProps) => {
     if (isOpen && feedback) {
       setAnimationPhase(0);
       setShowStamp(false);
-      
       const timers = [
         setTimeout(() => setAnimationPhase(1), 300),
         setTimeout(() => setAnimationPhase(2), 800),
         setTimeout(() => setAnimationPhase(3), 1300),
         setTimeout(() => setShowStamp(true), 1600),
       ];
-      
       return () => timers.forEach(clearTimeout);
     }
   }, [isOpen, feedback]);
 
   if (!feedback) return null;
 
-  const getTrendIcon = (change: number, size = 'w-5 h-5') => {
-    if (change > 0) return <TrendingUp className={cn(size, 'text-accent-green')} />;
-    if (change < 0) return <TrendingDown className={cn(size, 'text-destructive')} />;
-    return <Minus className={cn(size, 'text-muted-foreground')} />;
+  const config = classificationConfig[feedback.classification];
+  const StampIcon = config.icon;
+
+  const changeIndicator = (val: number, invert = false) => {
+    const effective = invert ? -val : val;
+    if (effective > 0) return <TrendingUp className="w-4 h-4 text-accent-green" />;
+    if (effective < 0) return <TrendingDown className="w-4 h-4 text-destructive" />;
+    return <Minus className="w-4 h-4 text-muted-foreground" />;
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="bg-card border-primary/30 shadow-glow sm:max-w-xl overflow-hidden">
-        {/* Background effects */}
         <div className="absolute inset-0 bg-gradient-glow opacity-30 pointer-events-none" />
         <div className="absolute inset-0 grid-pattern opacity-5 pointer-events-none" />
         
-        {/* Outcome stamp */}
+        {/* Stamp */}
         {showStamp && (
           <div className={cn(
             'absolute top-12 right-8 rotate-[-15deg] pointer-events-none z-20 animate-stamp-in',
-            feedback.isOptimal ? 'text-accent-green' : 'text-accent-amber'
+            config.color
           )}>
-            <div className={cn(
-              'border-4 px-4 py-2 rounded-sm font-black text-xl tracking-wider',
-              feedback.isOptimal 
-                ? 'border-accent-green/50 bg-accent-green/10' 
-                : 'border-accent-amber/50 bg-accent-amber/10'
-            )}>
-              {feedback.isOptimal ? 'OPTIMAL' : 'SUBOPTIMAL'}
+            <div className={cn('border-4 px-4 py-2 rounded-sm font-black text-xl tracking-wider', config.borderColor, config.bgColor)}>
+              {config.stampText}
             </div>
           </div>
         )}
         
         <DialogHeader className="relative z-10">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
-              <FileText className="w-4 h-4 text-primary" />
+            <div className={cn('w-8 h-8 rounded-lg flex items-center justify-center', config.bgColor)}>
+              <FileText className={cn('w-4 h-4', config.color)} />
             </div>
             <div>
-              <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                After Action Report
-              </span>
-              <span className="text-xs font-mono text-primary ml-2">
-                • CLASSIFIED
-              </span>
+              <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">After Action Report</span>
+              <span className={cn('text-xs font-mono ml-2', config.color)}>• {config.label}</span>
             </div>
           </div>
           <DialogTitle className="font-display text-2xl font-bold text-foreground">
@@ -90,137 +112,104 @@ const FeedbackModal = ({ isOpen, onClose, feedback }: FeedbackModalProps) => {
           </DialogTitle>
         </DialogHeader>
 
-        <div className="relative z-10 space-y-6 mt-4">
-          {/* Score changes with animated counters */}
+        <div className="relative z-10 space-y-5 mt-4">
+          {/* Excellence Bonus Banner */}
+          {feedback.excellenceBonus && (
+            <div className="p-4 rounded-lg bg-accent-green/10 border border-accent-green/30 flex items-center gap-3 animate-fade-in-up">
+              <Sparkles className="w-6 h-6 text-accent-green flex-shrink-0" />
+              <div>
+                <p className="font-bold text-accent-green">🎯 Excellence Bonus Triggered!</p>
+                <p className="text-sm text-muted-foreground">3 correct decisions in a row! +$300,000 capital inflow, +20 reputation, -15 risk.</p>
+              </div>
+            </div>
+          )}
+
+          {/* Bankruptcy Warning */}
+          {feedback.bankruptcy && (
+            <div className="p-4 rounded-lg bg-destructive/10 border border-destructive/30 flex items-center gap-3 animate-urgency-pulse">
+              <Skull className="w-6 h-6 text-destructive flex-shrink-0" />
+              <div>
+                <p className="font-bold text-destructive">💀 Company Bankruptcy</p>
+                <p className="text-sm text-muted-foreground">3 consecutive wrong decisions. All accounts frozen. Investor confidence lost.</p>
+              </div>
+            </div>
+          )}
+
+          {/* 4-metric grid */}
           <div className={cn(
-            'grid grid-cols-2 gap-4 transition-all duration-500',
+            'grid grid-cols-2 gap-3 transition-all duration-500',
             animationPhase >= 1 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
           )}>
-            {/* DB Change */}
-            <div className="p-4 rounded-lg bg-muted/30 border border-border space-y-3">
-              <div className="flex items-center gap-2">
-                {getTrendIcon(feedback.dbChange)}
-                <span className="text-sm text-muted-foreground font-medium">Daily Points</span>
-              </div>
-              <div className="flex items-baseline gap-3">
-                <span className={cn(
-                  'font-mono text-3xl font-bold',
-                  feedback.dbChange > 0 ? 'text-accent-green' : feedback.dbChange < 0 ? 'text-destructive' : 'text-foreground'
-                )}>
-                  {feedback.dbChange > 0 ? '+' : ''}{feedback.dbChange}
-                </span>
-                <div className="flex items-center gap-1 text-muted-foreground">
-                  <ArrowRight className="w-4 h-4" />
-                  <AnimatedCounter 
-                    value={feedback.newDb} 
-                    className="text-lg font-semibold text-foreground"
-                  />
-                  <span className="text-sm">pts</span>
-                </div>
-              </div>
-              {/* Progress bar */}
-              <div className="h-2 rounded-full bg-muted overflow-hidden">
-                <div 
-                  className={cn(
-                    'h-full rounded-full transition-all duration-1000',
-                    feedback.dbChange >= 0 ? 'bg-gradient-to-r from-primary to-accent-green' : 'bg-gradient-to-r from-destructive to-accent-amber'
-                  )}
-                  style={{ width: `${Math.min(feedback.newDb, 100)}%` }}
-                />
-              </div>
-            </div>
-
-            {/* FV Change */}
-            <div className="p-4 rounded-lg bg-muted/30 border border-border space-y-3">
-              <div className="flex items-center gap-2">
-                {getTrendIcon(feedback.fvChange)}
-                <span className="text-sm text-muted-foreground font-medium">Financial Value</span>
-              </div>
-              <div className="flex items-baseline gap-3">
-                <span className={cn(
-                  'font-mono text-3xl font-bold',
-                  feedback.fvChange > 0 ? 'text-accent-green' : feedback.fvChange < 0 ? 'text-destructive' : 'text-foreground'
-                )}>
-                  {feedback.fvChange > 0 ? '+' : ''}{feedback.fvChange}%
-                </span>
-              </div>
-              <div className="flex items-center gap-1 text-muted-foreground">
-                <ArrowRight className="w-4 h-4" />
-                <AnimatedCounter 
-                  value={feedback.newFv} 
-                  prefix="$"
-                  formatValue={(v) => v.toLocaleString()}
-                  className="text-lg font-semibold text-foreground"
-                />
-              </div>
-            </div>
+            <MetricChange icon={DollarSign} label="Cash" change={feedback.cashChange} prefix="$" formatLarge />
+            <MetricChange icon={Shield} label="Stability" change={feedback.stabilityChange} suffix=" pts" />
+            <MetricChange icon={Users} label="Reputation" change={feedback.reputationChange} suffix=" pts" />
+            <MetricChange icon={TrendingDown} label="Risk" change={feedback.riskChange} suffix=" pts" invert />
           </div>
 
-          {/* Performance assessment */}
-          <div className={cn(
-            'p-4 rounded-lg border transition-all duration-500',
-            animationPhase >= 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4',
-            feedback.isOptimal 
-              ? 'bg-accent-green/10 border-accent-green/30' 
-              : 'bg-accent-amber/10 border-accent-amber/30'
-          )}>
-            <div className="flex items-start gap-3">
-              <div className={cn(
-                'w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0',
-                feedback.isOptimal ? 'bg-accent-green/20' : 'bg-accent-amber/20'
-              )}>
-                {feedback.isOptimal 
-                  ? <Award className="w-5 h-5 text-accent-green" />
-                  : <AlertTriangle className="w-5 h-5 text-accent-amber" />
-                }
-              </div>
-              <div>
-                <p className={cn(
-                  'font-semibold mb-1',
-                  feedback.isOptimal ? 'text-accent-green' : 'text-accent-amber'
-                )}>
-                  {feedback.isOptimal ? 'Strategic Excellence' : 'Room for Improvement'}
-                </p>
-                <p className="text-sm text-muted-foreground">
-                  {feedback.isOptimal 
-                    ? 'Your decision demonstrates superior business acumen. This choice maximized potential value and positioned the organization for continued success.'
-                    : 'While your approach showed initiative, alternative strategies may have yielded better outcomes. Consider gathering more intelligence before similar future decisions.'}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Narrative analysis */}
+          {/* Narrative */}
           <div className={cn(
             'transition-all duration-500',
-            animationPhase >= 3 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+            animationPhase >= 2 ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
           )}>
             <div className="flex items-center gap-2 mb-3">
               <BarChart3 className="w-4 h-4 text-primary" />
-              <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-                Situation Analysis
-              </span>
+              <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Situation Analysis</span>
             </div>
-            <div className="p-4 rounded-lg bg-muted/20 border border-border">
-              <p className="text-sm text-foreground leading-relaxed">
-                {feedback.narrative}
-              </p>
+            <div className={cn('p-4 rounded-lg border', config.bgColor, config.borderColor)}>
+              <p className="text-sm text-foreground leading-relaxed">{feedback.narrative}</p>
             </div>
           </div>
 
-          {/* Continue button */}
-          <Button
-            variant="hero"
-            size="lg"
-            onClick={onClose}
-            className="w-full"
-          >
-            Proceed to Next Challenge
+          {/* Wrong streak warning */}
+          {feedback.wrongStreak >= 2 && !feedback.bankruptcy && (
+            <div className={cn(
+              'p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-center transition-all duration-500',
+              animationPhase >= 3 ? 'opacity-100' : 'opacity-0'
+            )}>
+              <p className="text-sm text-destructive font-bold">⚠️ WARNING: {feedback.wrongStreak} consecutive wrong decisions. One more = BANKRUPTCY.</p>
+            </div>
+          )}
+
+          <Button variant="hero" size="lg" onClick={onClose} className="w-full">
+            {feedback.bankruptcy ? 'View Final Report' : 'Proceed to Next Challenge'}
             <ArrowRight className="w-4 h-4" />
           </Button>
         </div>
       </DialogContent>
     </Dialog>
+  );
+};
+
+// Helper
+interface MetricChangeProps {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  change: number;
+  prefix?: string;
+  suffix?: string;
+  invert?: boolean;
+  formatLarge?: boolean;
+}
+
+const MetricChange = ({ icon: Icon, label, change, prefix = '', suffix = '', invert = false, formatLarge }: MetricChangeProps) => {
+  const effective = invert ? -change : change;
+  const isPositive = effective > 0;
+  const isNegative = effective < 0;
+  const displayVal = formatLarge ? Math.abs(change).toLocaleString() : Math.abs(change);
+
+  return (
+    <div className="p-3 rounded-lg bg-muted/30 border border-border">
+      <div className="flex items-center gap-2 mb-2">
+        <Icon className="w-4 h-4 text-primary" />
+        <span className="text-xs text-muted-foreground font-medium">{label}</span>
+      </div>
+      <span className={cn(
+        'font-mono text-2xl font-bold',
+        isPositive ? 'text-accent-green' : isNegative ? 'text-destructive' : 'text-foreground'
+      )}>
+        {change > 0 ? '+' : change < 0 ? '-' : ''}{prefix}{displayVal}{suffix}
+      </span>
+    </div>
   );
 };
 

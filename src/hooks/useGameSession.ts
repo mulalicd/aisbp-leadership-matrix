@@ -14,19 +14,24 @@ interface SessionData {
   difficultyLevel: string;
 }
 
-interface GameState {
+// New CompanyState model
+export interface CompanyState {
   sessionId: string | null;
   currentDay: number;
-  dailyPoints: number;
-  financialValue: number;
-  isActive: boolean;
-  isGameOver: boolean;
-  streak: number;
-  peakFV: number;
+  cash: number;
+  stabilityScore: number;
+  reputationScore: number;
+  riskLevel: number;
+  correctStreak: number;
+  wrongStreak: number;
+  gameStatus: 'ACTIVE' | 'BANKRUPT' | 'COMPLETED';
   totalDecisions: number;
   optimalDecisions: number;
-  trendData: Array<{ day: number; fv: number; db: number }>;
+  peakCash: number;
+  trendData: Array<{ day: number; cash: number; stability: number; reputation: number; risk: number }>;
 }
+
+export type AnswerClassification = 'TOP_CORRECT' | 'CORRECT' | 'PARTIALLY_CORRECT' | 'WRONG';
 
 interface Challenge {
   id: string;
@@ -41,27 +46,43 @@ interface Challenge {
 }
 
 interface HiddenOutcome {
-  db_change: number;
-  fv_impact_percent: number;
-  is_optimal: boolean;
+  answer_classification: AnswerClassification;
+  cash_impact: number;
+  stability_change: number;
+  reputation_change: number;
+  risk_change: number;
   functional_consequence?: string;
 }
 
+// Scoring constants — must match edge function
+const SCORING: Record<AnswerClassification, { cash: number; stability: number; reputation: number; risk: number }> = {
+  TOP_CORRECT: { cash: 120000, stability: 10, reputation: 10, risk: -10 },
+  CORRECT: { cash: 50000, stability: 5, reputation: 5, risk: -5 },
+  PARTIALLY_CORRECT: { cash: -25000, stability: -3, reputation: 0, risk: 5 },
+  WRONG: { cash: -75000, stability: -10, reputation: -5, risk: 10 },
+};
+
+const INITIAL_STATE: CompanyState = {
+  sessionId: null,
+  currentDay: 1,
+  cash: 1_000_000,
+  stabilityScore: 100,
+  reputationScore: 50,
+  riskLevel: 0,
+  correctStreak: 0,
+  wrongStreak: 0,
+  gameStatus: 'ACTIVE',
+  totalDecisions: 0,
+  optimalDecisions: 0,
+  peakCash: 1_000_000,
+  trendData: [{ day: 1, cash: 1_000_000, stability: 100, reputation: 50, risk: 0 }],
+};
+
+// Excellence bonus: 3 correct streak
+const EXCELLENCE_BONUS = { cash: 300_000, reputation: 20, risk: -15 };
+
 export const useGameSession = (userId: string | undefined, sessionData: SessionData) => {
-  const [gameState, setGameState] = useState<GameState>({
-    sessionId: null,
-    currentDay: 1,
-    dailyPoints: 100,
-    financialValue: 1000000,
-    isActive: true,
-    isGameOver: false,
-    streak: 0,
-    peakFV: 1000000,
-    totalDecisions: 0,
-    optimalDecisions: 0,
-    trendData: [{ day: 1, fv: 1000000, db: 100 }],
-  });
-  
+  const [gameState, setGameState] = useState<CompanyState>({ ...INITIAL_STATE });
   const [currentChallenge, setCurrentChallenge] = useState<Challenge | null>(null);
   const [hiddenOutcomes, setHiddenOutcomes] = useState<Record<string, HiddenOutcome> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -75,43 +96,28 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
   sessionDataRef.current = sessionData;
   const { generateChallenge, isGenerating } = useChallengeGenerator();
 
-  // Calculate initial financial value based on country and sector
-  const calculateInitialFV = useCallback((country: string, sector: string, difficulty: string): number => {
-    let baseFV = 1000000;
-    
-    // Country modifiers
+  const calculateInitialCash = useCallback((): number => {
+    let baseCash = 1_000_000;
     const developedCountries = ['US', 'GB', 'DE', 'JP', 'FR', 'CA', 'AU'];
     const emergingCountries = ['CN', 'IN', 'BR', 'MX', 'ID', 'TR', 'ZA'];
     
-    if (developedCountries.includes(sessionData.countryCode)) {
-      baseFV *= 1.5;
-    } else if (emergingCountries.includes(sessionData.countryCode)) {
-      baseFV *= 1.0;
-    } else {
-      baseFV *= 0.7;
-    }
+    if (developedCountries.includes(sessionData.countryCode)) baseCash *= 1.5;
+    else if (emergingCountries.includes(sessionData.countryCode)) baseCash *= 1.0;
+    else baseCash *= 0.7;
 
-    // Sector modifiers
     const highValueSectors = ['FINANCIALS', 'INFORMATION_TECHNOLOGY', 'ENERGY'];
     const mediumValueSectors = ['HEALTH_CARE', 'CONSUMER_DISCRETIONARY', 'INDUSTRIALS'];
     
-    if (highValueSectors.includes(sessionData.sectorCode)) {
-      baseFV *= 1.3;
-    } else if (mediumValueSectors.includes(sessionData.sectorCode)) {
-      baseFV *= 1.1;
-    }
+    if (highValueSectors.includes(sessionData.sectorCode)) baseCash *= 1.3;
+    else if (mediumValueSectors.includes(sessionData.sectorCode)) baseCash *= 1.1;
 
-    // Difficulty modifiers
-    if (difficulty === 'BEGINNER') {
-      baseFV *= 1.2;
-    } else if (difficulty === 'LEADER_EXPERT') {
-      baseFV *= 0.8;
-    }
+    if (sessionData.difficultyLevel === 'BEGINNER') baseCash *= 1.2;
+    else if (sessionData.difficultyLevel === 'LEADER_EXPERT') baseCash *= 0.8;
 
-    return Math.floor(baseFV);
+    return Math.floor(baseCash);
   }, [sessionData]);
 
-  // Initialize or resume game session
+  // Initialize or resume session
   const initializeSession = useCallback(async () => {
     if (!userId || initializingRef.current || sessionInitializedRef.current) return;
     initializingRef.current = true;
@@ -119,7 +125,6 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
     try {
       setIsLoading(true);
       
-      // Check for existing active session
       const { data: existingSession, error: fetchError } = await supabase
         .from('game_sessions')
         .select('*')
@@ -130,37 +135,33 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
         .maybeSingle();
 
       if (existingSession && !fetchError) {
-        // Resume existing session
-        const contextVector = existingSession.context_vector as any;
         setGameState({
           sessionId: existingSession.id,
           currentDay: existingSession.current_day,
-          dailyPoints: existingSession.daily_points,
-          financialValue: Number(existingSession.financial_value),
-          isActive: existingSession.is_active,
-          isGameOver: false,
-          streak: 0,
-          peakFV: Number(existingSession.financial_value),
+          cash: Number(existingSession.financial_value),
+          stabilityScore: existingSession.stability_score,
+          reputationScore: existingSession.reputation_score,
+          riskLevel: existingSession.risk_level,
+          correctStreak: existingSession.correct_streak,
+          wrongStreak: existingSession.wrong_streak,
+          gameStatus: 'ACTIVE',
           totalDecisions: 0,
           optimalDecisions: 0,
+          peakCash: Number(existingSession.financial_value),
           trendData: [{ 
             day: existingSession.current_day, 
-            fv: Number(existingSession.financial_value), 
-            db: existingSession.daily_points 
+            cash: Number(existingSession.financial_value),
+            stability: existingSession.stability_score,
+            reputation: existingSession.reputation_score,
+            risk: existingSession.risk_level,
           }],
         });
         
-        console.log('Resumed existing session:', existingSession.id);
         await loadOrGenerateChallenge(existingSession.id, existingSession.current_day);
         return;
       }
 
-      // Create new session
-      const initialFV = calculateInitialFV(
-        sessionData.country, 
-        sessionData.mainSector, 
-        sessionData.difficultyLevel
-      );
+      const initialCash = calculateInitialCash();
 
       const contextVector = {
         country: sessionData.country,
@@ -177,11 +178,16 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
         .from('game_sessions')
         .insert({
           user_id: userId,
-          financial_value: initialFV,
+          financial_value: initialCash,
           daily_points: 100,
           current_day: 1,
           context_vector: contextVector,
           is_active: true,
+          stability_score: 100,
+          reputation_score: 50,
+          risk_level: 0,
+          correct_streak: 0,
+          wrong_streak: 0,
         })
         .select()
         .single();
@@ -189,20 +195,13 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
       if (createError) throw createError;
 
       setGameState({
+        ...INITIAL_STATE,
         sessionId: newSession.id,
-        currentDay: 1,
-        dailyPoints: 100,
-        financialValue: initialFV,
-        isActive: true,
-        isGameOver: false,
-        streak: 0,
-        peakFV: initialFV,
-        totalDecisions: 0,
-        optimalDecisions: 0,
-        trendData: [{ day: 1, fv: initialFV, db: 100 }],
+        cash: initialCash,
+        peakCash: initialCash,
+        trendData: [{ day: 1, cash: initialCash, stability: 100, reputation: 50, risk: 0 }],
       });
 
-      console.log('Created new session:', newSession.id);
       await loadOrGenerateChallenge(newSession.id, 1);
 
     } catch (error) {
@@ -212,12 +211,10 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
       initializingRef.current = false;
       sessionInitializedRef.current = true;
     }
-  }, [userId, calculateInitialFV]);
+  }, [userId, calculateInitialCash]);
 
-  // Load existing challenge or generate new one
   const loadOrGenerateChallenge = async (sessionId: string, day: number) => {
     try {
-      // Check for existing challenge for this day
       const { data: existingChallenge, error } = await supabase
         .from('challenges')
         .select('*')
@@ -238,16 +235,13 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
         return;
       }
 
-      // Generate new challenge using AI
       await generateNewChallenge(sessionId, day);
-
     } catch (error) {
       console.error('Error loading challenge:', error);
       await generateNewChallenge(sessionId, day);
     }
   };
 
-  // Generate new AI challenge
   const generateNewChallenge = async (sessionId: string, day: number) => {
     try {
       setIsLoading(true);
@@ -259,15 +253,12 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
         briefing: sessionData.briefing,
         difficulty: sessionData.difficultyLevel,
         currentDay: day,
-        financialValue: gameState.financialValue,
-        dailyPoints: gameState.dailyPoints,
-        performance: gameState.streak > 2 ? 'Excellent' : gameState.streak > 0 ? 'Good' : 'Standard',
+        currencySymbol: sessionData.currencySymbol,
       };
 
       const result = await generateChallenge(context, day);
       
       if (result) {
-        // Store challenge in database
         const { data: savedChallenge, error } = await supabase
           .from('challenges')
           .insert({
@@ -277,7 +268,7 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
             narrative: result.narrative,
             urgency: result.urgency || 'MEDIUM',
             options: result.options,
-            hidden_outcomes: (result as any)._internal?.hidden_outcomes || generateDefaultOutcomes(result.options),
+            hidden_outcomes: (result as any)._internal?.hidden_outcomes || generateDefaultOutcomes(),
           })
           .select()
           .single();
@@ -297,7 +288,6 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
     } catch (error) {
       console.error('Challenge generation error:', error);
       toast.error('Failed to generate challenge. Using fallback.');
-      // Use fallback challenge
       setCurrentChallenge(getFallbackChallenge(day));
       setHiddenOutcomes(getFallbackOutcomes());
     } finally {
@@ -305,21 +295,30 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
     }
   };
 
-  // Generate default outcomes if AI doesn't provide them
-  const generateDefaultOutcomes = (options: any[]): Record<string, HiddenOutcome> => {
+  const generateDefaultOutcomes = (): Record<string, HiddenOutcome> => {
+    const classifications: AnswerClassification[] = ['TOP_CORRECT', 'CORRECT', 'PARTIALLY_CORRECT', 'WRONG', 'WRONG'];
+    // Shuffle
+    for (let i = classifications.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [classifications[i], classifications[j]] = [classifications[j], classifications[i]];
+    }
+    const ids = ['A', 'B', 'C', 'D', 'E'];
     const outcomes: Record<string, HiddenOutcome> = {};
-    options.forEach((opt, index) => {
-      outcomes[opt.id] = {
-        db_change: index === 0 ? 25 : index === 1 ? 15 : 5,
-        fv_impact_percent: index === 0 ? 8 : index === 1 ? 3 : -5,
-        is_optimal: index === 0,
-        functional_consequence: 'Strategic decision with mixed implications',
+    ids.forEach((id, i) => {
+      const cls = classifications[i];
+      const s = SCORING[cls];
+      outcomes[id] = {
+        answer_classification: cls,
+        cash_impact: s.cash,
+        stability_change: s.stability,
+        reputation_change: s.reputation,
+        risk_change: s.risk,
+        functional_consequence: 'Strategic decision with mixed implications.',
       };
     });
     return outcomes;
   };
 
-  // Fallback challenge if AI fails
   const getFallbackChallenge = (day: number): Challenge => ({
     id: `fallback-${day}-${Date.now()}`,
     title: 'STRATEGIC MARKET DECISION',
@@ -329,18 +328,16 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
       { id: 'A', text: 'Take aggressive action to capitalize on the opportunity immediately.' },
       { id: 'B', text: 'Proceed cautiously with measured steps and careful analysis.' },
       { id: 'C', text: 'Hold position and gather more intelligence before committing.' },
+      { id: 'D', text: 'Restructure existing resources to create a defensive position while exploring the opportunity.' },
+      { id: 'E', text: 'Form a strategic alliance with a competitor to share both the risk and the potential reward.' },
     ],
   });
 
-  const getFallbackOutcomes = (): Record<string, HiddenOutcome> => ({
-    A: { db_change: 20, fv_impact_percent: 10, is_optimal: false, functional_consequence: 'Aggressive but risky' },
-    B: { db_change: 28, fv_impact_percent: 5, is_optimal: true, functional_consequence: 'Balanced approach' },
-    C: { db_change: 12, fv_impact_percent: -2, is_optimal: false, functional_consequence: 'Conservative but may miss opportunity' },
-  });
+  const getFallbackOutcomes = (): Record<string, HiddenOutcome> => generateDefaultOutcomes();
 
-  // Helper: Check if game is over
-  const checkGameOver = (fv: number, db: number): boolean => {
-    return fv <= 0 || db <= 0;
+  // Check collapse conditions
+  const checkCollapse = (cash: number, stability: number, risk: number): boolean => {
+    return cash <= 0 || stability <= 0 || risk >= 100;
   };
 
   // Submit decision
@@ -352,49 +349,87 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
 
       const outcome = hiddenOutcomes[optionId];
       if (!outcome) {
-        console.error('Invalid option selected:', optionId);
         toast.error('Invalid option selected');
         return;
       }
 
-      // Calculate new values with safe defaults
-      const dbChange = outcome.db_change ?? 0;
-      const fvChange = outcome.fv_impact_percent ?? 0;
-      const newDb = Math.max(0, Math.min(100, gameState.dailyPoints + dbChange));
-      const newFv = Math.max(0, gameState.financialValue + (gameState.financialValue * fvChange / 100));
-      const newDay = gameState.currentDay + 1;
-      const newStreak = outcome.is_optimal ? gameState.streak + 1 : 0;
+      const classification = outcome.answer_classification || 'WRONG';
+      const scoring = SCORING[classification] || SCORING.WRONG;
 
-      // Check for game over condition
-      if (checkGameOver(newFv, newDb)) {
-        await endGame('GAME_OVER');
-        return;
+      let newCash = gameState.cash + scoring.cash;
+      let newStability = Math.max(0, Math.min(200, gameState.stabilityScore + scoring.stability));
+      let newReputation = Math.max(0, Math.min(100, gameState.reputationScore + scoring.reputation));
+      let newRisk = Math.max(0, Math.min(100, gameState.riskLevel + scoring.risk));
+      
+      let newCorrectStreak = (classification === 'TOP_CORRECT' || classification === 'CORRECT')
+        ? gameState.correctStreak + 1 : 0;
+      let newWrongStreak = classification === 'WRONG'
+        ? gameState.wrongStreak + 1 : 0;
+
+      let excellenceBonusTriggered = false;
+      let bankruptcyTriggered = false;
+
+      // Critical failure: 3 wrong in a row
+      if (newWrongStreak >= 3) {
+        bankruptcyTriggered = true;
+        newCash = 0;
+        newStability = 0;
       }
+
+      // Excellence bonus: 3 correct streak
+      if (newCorrectStreak >= 3 && !bankruptcyTriggered) {
+        excellenceBonusTriggered = true;
+        newCash += EXCELLENCE_BONUS.cash;
+        newReputation = Math.min(100, newReputation + EXCELLENCE_BONUS.reputation);
+        newRisk = Math.max(0, newRisk + EXCELLENCE_BONUS.risk);
+        newCorrectStreak = 0; // Reset after bonus
+      }
+
+      // Check systemic collapse
+      const isCollapsed = bankruptcyTriggered || checkCollapse(newCash, newStability, newRisk);
+      const newDay = gameState.currentDay + 1;
+      const isVictory = newDay > 30 && !isCollapsed;
+      
+      let newGameStatus: 'ACTIVE' | 'BANKRUPT' | 'COMPLETED' = 'ACTIVE';
+      if (isCollapsed) newGameStatus = 'BANKRUPT';
+      else if (isVictory) newGameStatus = 'COMPLETED';
 
       // Update session in database
       const { error: updateError } = await supabase
         .from('game_sessions')
         .update({
           current_day: newDay,
-          daily_points: newDb,
-          financial_value: newFv,
+          financial_value: newCash,
+          daily_points: newStability, // legacy compat
+          stability_score: newStability,
+          reputation_score: newReputation,
+          risk_level: newRisk,
+          correct_streak: newCorrectStreak,
+          wrong_streak: newWrongStreak,
+          is_active: newGameStatus === 'ACTIVE',
+          ...(newGameStatus !== 'ACTIVE' ? { end_time: new Date().toISOString() } : {}),
           updated_at: new Date().toISOString(),
         })
         .eq('id', gameState.sessionId);
 
       if (updateError) throw updateError;
 
-      // Record decision
+      // Record decision with full logging
       const { error: decisionError } = await supabase
         .from('decisions')
         .insert({
           session_id: gameState.sessionId,
           challenge_id: currentChallenge.id,
           chosen_option_id: optionId,
-          db_change: dbChange,
-          fv_change_percent: fvChange,
-          is_optimal: outcome.is_optimal,
+          db_change: scoring.stability,
+          fv_change_percent: (scoring.cash / gameState.cash) * 100,
+          is_optimal: classification === 'TOP_CORRECT',
           feedback_narrative: outcome.functional_consequence,
+          answer_classification: classification,
+          cash_after: newCash,
+          stability_after: newStability,
+          reputation_after: newReputation,
+          risk_after: newRisk,
         });
 
       if (decisionError) console.error('Decision recording error:', decisionError);
@@ -403,26 +438,46 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
       setGameState(prev => ({
         ...prev,
         currentDay: newDay,
-        dailyPoints: newDb,
-        financialValue: Math.floor(newFv),
-        streak: newStreak,
-        peakFV: Math.max(prev.peakFV, Math.floor(newFv)),
+        cash: Math.floor(newCash),
+        stabilityScore: newStability,
+        reputationScore: newReputation,
+        riskLevel: newRisk,
+        correctStreak: newCorrectStreak,
+        wrongStreak: newWrongStreak,
+        gameStatus: newGameStatus,
         totalDecisions: prev.totalDecisions + 1,
-        optimalDecisions: prev.optimalDecisions + (outcome.is_optimal ? 1 : 0),
-        trendData: [...prev.trendData, { day: newDay, fv: Math.floor(newFv), db: newDb }],
+        optimalDecisions: prev.optimalDecisions + (classification === 'TOP_CORRECT' ? 1 : 0),
+        peakCash: Math.max(prev.peakCash, Math.floor(newCash)),
+        trendData: [...prev.trendData, { 
+          day: newDay, cash: Math.floor(newCash), stability: newStability, 
+          reputation: newReputation, risk: newRisk 
+        }],
       }));
 
-      // Show feedback
+      // Build feedback
+      const classificationLabels: Record<AnswerClassification, string> = {
+        TOP_CORRECT: 'Strategic Mastery',
+        CORRECT: 'Sound Decision',
+        PARTIALLY_CORRECT: 'Mixed Results',
+        WRONG: 'Strategic Error',
+      };
+
       setFeedbackData({
-        title: outcome.is_optimal ? 'Excellent Decision' : 'Decision Evaluated',
-        narrative: outcome.is_optimal
-          ? 'Your strategic choice demonstrated exceptional business acumen. The market has responded favorably, and stakeholder confidence has increased significantly.'
-          : outcome.functional_consequence || 'Your decision has been evaluated. Consider the trade-offs for future strategic choices.',
-        dbChange,
-        fvChange,
-        newDb,
-        newFv: Math.floor(newFv),
-        isOptimal: outcome.is_optimal,
+        title: classificationLabels[classification],
+        narrative: outcome.functional_consequence || 'Your decision has been evaluated.',
+        classification,
+        cashChange: scoring.cash,
+        stabilityChange: scoring.stability,
+        reputationChange: scoring.reputation,
+        riskChange: scoring.risk,
+        newCash: Math.floor(newCash),
+        newStability: newStability,
+        newReputation: newReputation,
+        newRisk: newRisk,
+        excellenceBonus: excellenceBonusTriggered,
+        bankruptcy: bankruptcyTriggered,
+        correctStreak: newCorrectStreak,
+        wrongStreak: newWrongStreak,
       });
 
       setShowFeedback(true);
@@ -435,18 +490,19 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
     }
   };
 
-  // Close feedback and advance to next challenge
   const closeFeedback = async () => {
     setShowFeedback(false);
+    
+    // Check if game ended
+    if (gameState.gameStatus !== 'ACTIVE') return;
+    
     if (gameState.sessionId) {
       await loadOrGenerateChallenge(gameState.sessionId, gameState.currentDay);
     }
   };
 
-  // End game
   const endGame = async (reason: 'GAME_OVER' | 'PLAYER_EXIT') => {
     if (!gameState.sessionId) return;
-
     try {
       await supabase
         .from('game_sessions')
@@ -456,39 +512,20 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
         })
         .eq('id', gameState.sessionId);
 
-      setGameState(prev => ({ 
-        ...prev, 
-        isActive: false,
-        isGameOver: true,
-      }));
-      
+      setGameState(prev => ({ ...prev, gameStatus: 'BANKRUPT' }));
     } catch (error) {
       console.error('Error ending game:', error);
     }
   };
 
-  // Restart game (new session)
   const restartGame = () => {
     sessionInitializedRef.current = false;
-    setGameState({
-      sessionId: null,
-      currentDay: 1,
-      dailyPoints: 100,
-      financialValue: 1000000,
-      isActive: true,
-      isGameOver: false,
-      streak: 0,
-      peakFV: 1000000,
-      totalDecisions: 0,
-      optimalDecisions: 0,
-      trendData: [{ day: 1, fv: 1000000, db: 100 }],
-    });
+    setGameState({ ...INITIAL_STATE });
     setCurrentChallenge(null);
     setHiddenOutcomes(null);
     setIsLoading(true);
   };
 
-  // Initialize session on mount
   useEffect(() => {
     if (userId) {
       initializeSession();
