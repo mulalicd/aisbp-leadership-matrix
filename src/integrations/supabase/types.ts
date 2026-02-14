@@ -67,6 +67,8 @@ export type Database = {
       }
       decisions: {
         Row: {
+          answer_classification: string | null
+          cash_after: number | null
           challenge_id: string
           chosen_option_id: string
           created_at: string
@@ -75,9 +77,14 @@ export type Database = {
           fv_change_percent: number
           id: string
           is_optimal: boolean
+          reputation_after: number | null
+          risk_after: number | null
           session_id: string
+          stability_after: number | null
         }
         Insert: {
+          answer_classification?: string | null
+          cash_after?: number | null
           challenge_id: string
           chosen_option_id: string
           created_at?: string
@@ -86,9 +93,14 @@ export type Database = {
           fv_change_percent: number
           id?: string
           is_optimal?: boolean
+          reputation_after?: number | null
+          risk_after?: number | null
           session_id: string
+          stability_after?: number | null
         }
         Update: {
+          answer_classification?: string | null
+          cash_after?: number | null
           challenge_id?: string
           chosen_option_id?: string
           created_at?: string
@@ -97,7 +109,10 @@ export type Database = {
           fv_change_percent?: number
           id?: string
           is_optimal?: boolean
+          reputation_after?: number | null
+          risk_after?: number | null
           session_id?: string
+          stability_after?: number | null
         }
         Relationships: [
           {
@@ -126,6 +141,7 @@ export type Database = {
       game_sessions: {
         Row: {
           context_vector: Json
+          correct_streak: number
           created_at: string
           current_day: number
           daily_points: number
@@ -133,12 +149,17 @@ export type Database = {
           financial_value: number
           id: string
           is_active: boolean
+          reputation_score: number
+          risk_level: number
+          stability_score: number
           start_time: string
           updated_at: string
           user_id: string
+          wrong_streak: number
         }
         Insert: {
           context_vector: Json
+          correct_streak?: number
           created_at?: string
           current_day?: number
           daily_points?: number
@@ -146,12 +167,17 @@ export type Database = {
           financial_value: number
           id?: string
           is_active?: boolean
+          reputation_score?: number
+          risk_level?: number
+          stability_score?: number
           start_time?: string
           updated_at?: string
           user_id: string
+          wrong_streak?: number
         }
         Update: {
           context_vector?: Json
+          correct_streak?: number
           created_at?: string
           current_day?: number
           daily_points?: number
@@ -159,9 +185,13 @@ export type Database = {
           financial_value?: number
           id?: string
           is_active?: boolean
+          reputation_score?: number
+          risk_level?: number
+          stability_score?: number
           start_time?: string
           updated_at?: string
           user_id?: string
+          wrong_streak?: number
         }
         Relationships: []
       }

@@ -8,22 +8,6 @@ const corsHeaders = {
 // ---------------------------------------------------------------------------
 // SYSTEM PROMPT — AISBP-derived strategic problem architecture
 // ---------------------------------------------------------------------------
-// This prompt transplants the structural reasoning model from "AI Solved
-// Business Problems" (50 problems × 10 industries) into the Leadership Matrix.
-//
-// AISBP 8-Section DNA:
-//   1. Operational Reality — visceral, 2nd-person, specific $/numbers
-//   2. Why Traditional Methods Fail — structural (not effort) failure
-//   3. Manager's Decision Point — 3-4 genuine strategic alternatives
-//   4. AI-Augmented Workflow — "Monday morning" concreteness
-//   5. Execution Prompt — actionable specificity
-//   6. Business Case — ROI, sensitivity, break-even
-//   7. Industry Context — market maturity, adoption rates
-//   8. What Goes Wrong — failure modes, cascading consequences
-//
-// For the Leadership Matrix we compress sections 1-3 + 6-8 into the
-// narrative and options, preserving the AISBP structural density.
-// ---------------------------------------------------------------------------
 
 const SYSTEM_PROMPT = `You are THE LEADERSHIP MATRIX — a business leadership simulation engine that generates challenges using the structural reasoning architecture from "AI Solved Business Problems" (AISBP).
 
@@ -64,40 +48,54 @@ Every challenge you generate MUST follow this structural skeleton, derived from 
 ║ Include 2-4 constraints from different domains:           ║
 ║  • REGULATORY: Real law/agency name (BaFin, SEBI, FCA)   ║
 ║  • POLITICAL: Stated vs REAL reasons stakeholders block   ║
-║    (e.g., "IT says security concern, real reason: last    ║
-║    AI project failed and they got blamed")                ║
 ║  • FINANCIAL: Budget ceiling, capex vs opex tension       ║
-║  • CULTURAL: Local business norms (guanxi, Mitbestimmung, ║
-║    wasta, "face-saving", consensus culture)               ║
+║  • CULTURAL: Local business norms (guanxi, Mitbestimmung) ║
 ║  • TEMPORAL: Hard deadline tied to real business cycle     ║
 ║  • HUMAN CAPITAL: Key-person dependency, talent scarcity  ║
 ╚═══════════════════════════════════════════════════════════╝
 
 ╔═══════════════════════════════════════════════════════════╗
-║ SECTION 4: THE DECISION FRAMEWORK (OPTIONS)               ║
-║ AISBP's "Manager's Decision Point" — 3-4 fundamentally   ║
-║ different strategic philosophies. Rules:                   ║
-║  • EVERY option has BOTH clear benefits AND serious risks  ║
-║  • NO straw men — all options are viable in SOME context   ║
-║  • Include an "honest assessment" of trade-offs            ║
-║  • Map to real strategic frameworks (Porter, Blue Ocean,   ║
-║    First Mover vs Fast Follower, Ansoff Matrix)            ║
-║  • Each option MUST include a strategy_reference citing    ║
-║    a REAL CEO/company that took a similar approach         ║
-║  • At least one option should be bold/unconventional       ║
-║  • Score spread: optimal 20-30 DB, suboptimal 5-20 DB,    ║
-║    poor choices -10 to 5 DB                                ║
+║ SECTION 4: THE DECISION FRAMEWORK (5 OPTIONS: A-E)        ║
+║ You MUST generate EXACTLY 5 options labeled A through E.   ║
+║                                                           ║
+║ CRITICAL SCORING RULES:                                    ║
+║  • Exactly ONE option = TOP_CORRECT (best strategic move)  ║
+║  • Exactly ONE option = CORRECT (good but not optimal)     ║
+║  • Exactly ONE option = PARTIALLY_CORRECT (mixed results)  ║
+║  • Exactly TWO options = WRONG (poor strategic choices)    ║
+║                                                           ║
+║ The TOP_CORRECT option must NOT always be A or B!          ║
+║ RANDOMIZE which letter gets which classification.          ║
+║ The optimal answer should be equally likely to be any      ║
+║ of A, B, C, D, or E.                                     ║
+║                                                           ║
+║ EVERY option must have BOTH clear benefits AND risks.     ║
+║ NO straw men — even WRONG options must seem plausible.    ║
+║ Include strategy_reference citing real CEO/company.        ║
 ╚═══════════════════════════════════════════════════════════╝
 
 ╔═══════════════════════════════════════════════════════════╗
-║ SECTION 5: FINANCIAL IMPACT & RISK MAP                    ║
-║ AISBP's "Business Case" + "What Goes Wrong" combined:     ║
-║  • Each option's hidden_outcome includes financial math    ║
-║  • functional_consequence describes cascading effects      ║
-║  • The optimal choice demonstrates deepest strategic       ║
-║    thinking, NOT the safest or most obvious path           ║
-║  • Use AISBP's "conservative estimate" principle:          ║
-║    lower-quartile projections, not median hype             ║
+║ SECTION 5: ANSWER CLASSIFICATION & SCORING                ║
+║                                                           ║
+║ TOP_CORRECT:                                              ║
+║   cash_impact: +120000, stability: +10, reputation: +10   ║
+║   risk_reduction: -10                                     ║
+║   Deepest strategic thinking, not the safest path          ║
+║                                                           ║
+║ CORRECT:                                                  ║
+║   cash_impact: +50000, stability: +5, reputation: +5      ║
+║   risk_reduction: -5                                      ║
+║   Good strategic reasoning, solid choice                   ║
+║                                                           ║
+║ PARTIALLY_CORRECT:                                        ║
+║   cash_impact: -25000, stability: -3, reputation: 0       ║
+║   risk_increase: +5                                       ║
+║   Shows some understanding but misses key dynamics         ║
+║                                                           ║
+║ WRONG:                                                    ║
+║   cash_impact: -75000, stability: -10, reputation: -5     ║
+║   risk_increase: +10                                      ║
+║   Fundamental strategic error with cascading consequences  ║
 ╚═══════════════════════════════════════════════════════════╝
 
 ═══════════════════════════════════════════════════════════════
@@ -108,73 +106,57 @@ COUNTRY-SPECIFIC INTELLIGENCE (MANDATORY)
 • Reference REAL cultural business norms specific to the country
 • Include REAL geopolitical factors currently affecting the country
 • Name REAL local competitors, market leaders, or analogous companies
-• Reference REAL local business cycles, fiscal years, economic seasons
 
 ═══════════════════════════════════════════════════════════════
 DIFFICULTY CALIBRATION
 ═══════════════════════════════════════════════════════════════
 BEGINNER:
-  • Single-issue challenge. "Your [role] must decide between [A] and [B]."
-  • 2-3 stakeholders. Familiar situations (hiring, pricing, expansion).
-  • One constraint domain (regulatory OR financial OR cultural).
-  • Financial impact: ±5-15% FV, 10-30 DB.
-  • One dominant "better" option exists (though not obvious).
-  • AISBP equivalent: Problems with 7-8 Promptability Score.
+  • Single-issue challenge. Familiar situations (hiring, pricing, expansion).
+  • 2-3 stakeholders. One constraint domain.
+  • The TOP_CORRECT option requires insight but is identifiable.
 
 MEDIUM:
   • Multi-dimensional, interconnected issues.
   • 4-6 stakeholders with conflicting interests.
   • 2-3 constraint domains intersecting.
-  • Includes "stated vs REAL reason" political dynamics.
-  • Financial impact: ±10-25% FV, 15-50 DB.
   • NO clearly superior option — genuine strategic trade-offs.
-  • AISBP equivalent: Problems requiring cross-functional analysis.
 
 LEADER_EXPERT:
   • Complex, multi-stakeholder crisis with cascading consequences.
   • 6+ stakeholders: government, investors, employees, community, media.
   • ALL constraint domains active simultaneously.
-  • Includes AISBP-style "failure modes" — what goes wrong with EACH choice.
-  • Financial impact: ±15-40% FV, 20-80 DB.
   • Every option has significant downsides — true leadership dilemmas.
   • Ethical/ESG dimensions central. Time pressure severe.
-  • Reference real CEO case studies of analogous situations.
-  • AISBP equivalent: Chapter-opening "2 AM phone call" scenarios.
 
 ═══════════════════════════════════════════════════════════════
 NARRATIVE QUALITY — AISBP STANDARD
 ═══════════════════════════════════════════════════════════════
-The narrative MUST read like an AISBP problem section:
-  • 3-5 paragraphs, Harvard Business Review case study quality MINIMUM
-  • Specific numbers, dates, stakeholder names, contract clauses
-  • Include the "Chaos Tax" — quantify what doing nothing costs
-  • Include one "stated vs REAL" political dynamic
-  • Include at least one unexpected constraint or complication
-  • The scenario must feel like it landed on your desk THIS MORNING
-  • Use AISBP's "not X but Y" rhetorical pattern for impact:
-    Not "costs are rising" but "You're paying a $420,000 chaos tax
-    because your dock scheduling system can't process carrier GPS pings"
+• 3-5 paragraphs, Harvard Business Review case study quality
+• Specific numbers, dates, stakeholder names
+• Include the "Chaos Tax" — quantify what doing nothing costs
+• Include one "stated vs REAL" political dynamic
+• The scenario must feel like it landed on your desk THIS MORNING
 
 You MUST call the "create_challenge" function with your output.`;
 
 // ---------------------------------------------------------------------------
-// Tool definition for structured output
+// Tool definition — 5 options with answer_classification
 // ---------------------------------------------------------------------------
 const CHALLENGE_TOOL = {
   type: 'function' as const,
   function: {
     name: 'create_challenge',
-    description: 'Create an AISBP-structured business leadership challenge with narrative, options, and scoring.',
+    description: 'Create an AISBP-structured business leadership challenge with 5 options (A-E), each classified as TOP_CORRECT, CORRECT, PARTIALLY_CORRECT, or WRONG.',
     parameters: {
       type: 'object',
       properties: {
         title: {
           type: 'string',
-          description: 'Urgent board-memo style title. Format: "URGENT BOARD MEMO: [Compelling headline with specific stakes]"',
+          description: 'Urgent board-memo style title. Format: "URGENT BOARD MEMO: [Compelling headline]"',
         },
         narrative: {
           type: 'string',
-          description: 'Full 3-5 paragraph AISBP-structured narrative. Must include: (1) Operational Reality with specific numbers in local currency, (2) Triggering Event that just happened, (3) Structural Constraints from multiple domains, (4) The quantified "chaos tax" of inaction. Use 2nd person ("Your…") throughout.',
+          description: 'Full 3-5 paragraph AISBP-structured narrative in 2nd person with specific numbers in local currency.',
         },
         urgency: {
           type: 'string',
@@ -182,38 +164,39 @@ const CHALLENGE_TOOL = {
         },
         options: {
           type: 'array',
+          description: 'EXACTLY 5 strategic options labeled A through E. The optimal answer must be RANDOMIZED — not always A or B.',
           items: {
             type: 'object',
             properties: {
-              id: { type: 'string', enum: ['A', 'B', 'C', 'D'] },
-              text: { type: 'string', description: 'AISBP-style option: 2-4 sentences describing the strategic approach, its honest pros AND cons, and the implementation reality. Not a straw man — this must be viable in some context.' },
-              strategy_reference: { type: 'string', description: 'Reference to a REAL CEO, company, or strategic framework that employed this approach (e.g., "Similar to Tim Cook\'s supply chain consolidation at Apple, 2012" or "Ansoff Matrix: Market Development quadrant")' },
+              id: { type: 'string', enum: ['A', 'B', 'C', 'D', 'E'] },
+              text: { type: 'string', description: '2-4 sentences describing the strategic approach with honest pros AND cons.' },
+              strategy_reference: { type: 'string', description: 'Reference to a REAL CEO, company, or strategic framework.' },
             },
             required: ['id', 'text', 'strategy_reference'],
             additionalProperties: false,
           },
-          minItems: 3,
-          maxItems: 4,
+          minItems: 5,
+          maxItems: 5,
         },
         hidden_outcomes: {
           type: 'array',
-          description: 'AISBP-style scoring with cascading consequences. One entry per option.',
+          description: 'Scoring for all 5 options. Exactly 1 TOP_CORRECT, 1 CORRECT, 1 PARTIALLY_CORRECT, 2 WRONG. RANDOMIZE classifications across A-E.',
           items: {
             type: 'object',
             properties: {
-              option_id: { type: 'string', description: 'The option id (A, B, C, or D)' },
-              db_change: { type: 'integer', description: 'Daily Points change. Optimal: +20 to +30. Suboptimal: +5 to +20. Poor: -10 to +5.' },
-              fv_impact_percent: { type: 'number', description: 'Financial Value % change (-15 to +12). Use AISBP conservative estimates.' },
-              is_optimal: { type: 'boolean', description: 'true for exactly ONE option — the one demonstrating deepest strategic thinking, NOT the safest choice' },
-              functional_consequence: { type: 'string', description: 'AISBP-style cascading consequence: what happens in the NEXT 30-90 days if this choice is made. Include both immediate effect and secondary ripple effects. 2-3 sentences.' },
+              option_id: { type: 'string', enum: ['A', 'B', 'C', 'D', 'E'] },
+              answer_classification: { type: 'string', enum: ['TOP_CORRECT', 'CORRECT', 'PARTIALLY_CORRECT', 'WRONG'] },
+              functional_consequence: { type: 'string', description: 'What happens in the next 30-90 days. 2-3 sentences with cascading effects.' },
             },
-            required: ['option_id', 'db_change', 'fv_impact_percent', 'is_optimal', 'functional_consequence'],
+            required: ['option_id', 'answer_classification', 'functional_consequence'],
             additionalProperties: false,
           },
+          minItems: 5,
+          maxItems: 5,
         },
         optimal_rationale: {
           type: 'string',
-          description: 'AISBP "Honest Assessment": 3-5 sentences explaining why the optimal choice demonstrates superior strategic thinking. Reference the specific constraint it navigates and the cascading benefit it creates. Cite the strategic framework or real-world precedent.',
+          description: '3-5 sentences explaining why the TOP_CORRECT choice demonstrates superior strategic thinking.',
         },
       },
       required: ['title', 'narrative', 'urgency', 'options', 'hidden_outcomes', 'optimal_rationale'],
@@ -223,7 +206,17 @@ const CHALLENGE_TOOL = {
 };
 
 // ---------------------------------------------------------------------------
-// Fallback JSON extractor (only used if tool calling fails)
+// Scoring constants (deterministic — applied server-side and client-side)
+// ---------------------------------------------------------------------------
+const SCORING = {
+  TOP_CORRECT: { cash_impact: 120000, stability: 10, reputation: 10, risk: -10 },
+  CORRECT: { cash_impact: 50000, stability: 5, reputation: 5, risk: -5 },
+  PARTIALLY_CORRECT: { cash_impact: -25000, stability: -3, reputation: 0, risk: 5 },
+  WRONG: { cash_impact: -75000, stability: -10, reputation: -5, risk: 10 },
+};
+
+// ---------------------------------------------------------------------------
+// Fallback JSON extractor
 // ---------------------------------------------------------------------------
 function extractJSON(content: string): any {
   let cleaned = content
@@ -264,7 +257,7 @@ function extractJSON(content: string): any {
 }
 
 // ---------------------------------------------------------------------------
-// AI gateway call with exponential backoff
+// AI gateway call with retry
 // ---------------------------------------------------------------------------
 async function callAI(body: any, apiKey: string, maxRetries = 2): Promise<any> {
   let lastError: Error | null = null;
@@ -289,107 +282,79 @@ async function callAI(body: any, apiKey: string, maxRetries = 2): Promise<any> {
 }
 
 // ---------------------------------------------------------------------------
-// AISBP-derived contextual intelligence builder
+// User prompt builder
 // ---------------------------------------------------------------------------
 function buildUserPrompt(context: any, currentDay: number): string {
   const day = currentDay || 1;
 
-  // AISBP difficulty descriptors — calibrated to book's problem complexity levels
   const difficultyDescriptors: Record<string, string> = {
-    BEGINNER: `BEGINNER DIFFICULTY (AISBP Promptability 8-9/10):
-Create a focused, single-issue challenge. Think AISBP Problem 1.1 (Freight Leak) — one clear operational pain point with a quantifiable cost.
-• Single constraint domain (pick ONE: regulatory, financial, or cultural)
-• 2-3 stakeholders maximum
-• The scenario teaches a fundamental business principle
-• One option is genuinely better (but requires insight to identify)
-• Financial impact: ±5-15% FV, 10-30 DB`,
+    BEGINNER: `BEGINNER DIFFICULTY:
+Create a focused, single-issue challenge with a clear learning principle.
+• 2-3 stakeholders, single constraint domain
+• The TOP_CORRECT option requires insight but is identifiable`,
 
-    MEDIUM: `MEDIUM DIFFICULTY (AISBP Promptability 7-8/10):
-Create a multi-dimensional challenge. Think AISBP Problem structure with cross-functional tensions.
-• 2-3 constraint domains intersecting (regulatory + political + financial)
-• 4-6 stakeholders with genuinely conflicting interests
-• Include one "stated vs REAL reason" political dynamic
-• NO clearly superior option — each represents a different strategic philosophy
-• Include the AISBP "Chaos Tax" — what inaction costs per month
-• Financial impact: ±10-25% FV, 15-50 DB`,
+    MEDIUM: `MEDIUM DIFFICULTY:
+Multi-dimensional challenge with cross-functional tensions.
+• 4-6 stakeholders with conflicting interests
+• 2-3 constraint domains intersecting
+• Include "stated vs REAL reason" political dynamics`,
 
-    LEADER_EXPERT: `LEADER_EXPERT DIFFICULTY (AISBP Promptability 7.0-7.5/10):
-Create an AISBP Chapter-opening "2 AM phone call" scenario — maximum complexity.
-• ALL constraint domains active: regulatory + political + financial + cultural + temporal + human capital
-• 6+ stakeholders including government, investors, employees, community, media
-• Include AISBP-style failure modes for each option (what goes wrong)
-• Include "stated vs REAL" dynamics for at least 2 stakeholders
-• Ethical/ESG dimensions central, not peripheral
-• Cascading consequences: choosing Option A affects what happens in Day ${day + 1} and beyond
-• Reference a REAL CEO who faced an analogous dilemma and what they decided
-• Financial impact: ±15-40% FV, 20-80 DB`,
+    LEADER_EXPERT: `LEADER_EXPERT DIFFICULTY:
+Maximum complexity "2 AM phone call" crisis scenario.
+• 6+ stakeholders, ALL constraint domains active
+• Ethical/ESG dimensions central
+• Every option has significant downsides — true leadership dilemmas`,
   };
 
-  // Day-based narrative arc (AISBP's progressive complexity model)
   const dayContext = day <= 3
-    ? 'EARLY SIMULATION (Days 1-3): Establish the operational reality. Introduce the core business situation, key stakeholders, and the primary "chaos tax" the organization is paying. Challenges should build foundational understanding.'
+    ? 'EARLY SIMULATION (Days 1-3): Establish operational reality. Core business situation and primary "chaos tax".'
     : day <= 7
-    ? 'MID SIMULATION (Days 4-7): Escalate complexity. Earlier decisions have consequences emerging. New stakeholders enter. Constraints multiply. The "stated vs REAL reasons" political dynamics become more prominent.'
+    ? 'MID SIMULATION (Days 4-7): Escalate complexity. Earlier decisions have consequences. New stakeholders enter.'
     : day <= 15
-    ? 'ADVANCED SIMULATION (Days 8-15): High-stakes decisions with survival implications. Multiple crises converge. Previous choices create cascading effects. Board-level pressure intensifies. Media/public scrutiny possible.'
-    : 'EXPERT SIMULATION (Day 16+): Crisis management and legacy decisions. The organization\'s future is at stake. Every option has significant downside. Ethical dilemmas are central. This is the "2 AM phone call" territory.';
+    ? 'ADVANCED SIMULATION (Days 8-15): High-stakes survival decisions. Multiple crises converge. Board-level pressure.'
+    : 'EXPERT SIMULATION (Day 16+): Crisis management. Organization future at stake. Every option has major downside.';
 
-  return `GENERATE AN AISBP-STRUCTURED BUSINESS CHALLENGE NOW.
+  // Force randomization by suggesting a random position for the optimal answer
+  const optimalPositions = ['A', 'B', 'C', 'D', 'E'];
+  const suggestedOptimal = optimalPositions[Math.floor(Math.random() * 5)];
+
+  return `GENERATE AN AISBP-STRUCTURED BUSINESS CHALLENGE WITH EXACTLY 5 OPTIONS (A-E).
 
 ═══════════════════════════════════════════════════════════════
-SIMULATION CONTEXT — ADAPT EVERY DETAIL TO THIS EXACT SETUP
+CRITICAL: RANDOMIZED ANSWER PLACEMENT
+═══════════════════════════════════════════════════════════════
+For THIS challenge, place the TOP_CORRECT answer as option ${suggestedOptimal}.
+Distribute the other classifications (CORRECT, PARTIALLY_CORRECT, WRONG, WRONG) 
+randomly among the remaining letters.
+
+DO NOT always put the best answer first. The player must THINK, not pattern-match.
+
+═══════════════════════════════════════════════════════════════
+SIMULATION CONTEXT
 ═══════════════════════════════════════════════════════════════
 • Country: ${context.country}
 • Industry/Sector: ${context.industry}
 • Specialization: ${context.specialization || 'General executive management'}
-• User's Strategic Briefing: "${context.briefing || 'Not provided — create a realistic fictional company in this sector, with specific revenue figures, employee count, and market position appropriate for this country.'}"
+• User's Briefing: "${context.briefing || 'Create a realistic fictional company in this sector with specific revenue, employee count, and market position for this country.'}"
 • Difficulty: ${context.difficulty}
-• Simulation Day: ${day}
-• Current Performance: ${context.performance || 'Day 1 — new simulation start'}
+• Day: ${day} of 30
 • Currency: ${context.currencySymbol || 'local currency of ' + context.country}
 
-═══════════════════════════════════════════════════════════════
-DIFFICULTY CALIBRATION
-═══════════════════════════════════════════════════════════════
 ${difficultyDescriptors[context.difficulty] || difficultyDescriptors.MEDIUM}
 
-═══════════════════════════════════════════════════════════════
-NARRATIVE ARC CONTEXT
-═══════════════════════════════════════════════════════════════
 ${dayContext}
 
 ═══════════════════════════════════════════════════════════════
-AISBP STRUCTURAL REQUIREMENTS (NON-NEGOTIABLE)
+REQUIREMENTS
 ═══════════════════════════════════════════════════════════════
+1. EXACTLY 5 options: A, B, C, D, E
+2. Classifications: 1×TOP_CORRECT, 1×CORRECT, 1×PARTIALLY_CORRECT, 2×WRONG
+3. TOP_CORRECT answer = option ${suggestedOptimal}
+4. Each option must seem plausible — no obvious straw men
+5. Use real local laws, agencies, currency, cultural norms of ${context.country}
+6. Include the "Chaos Tax" of inaction
 
-1. OPERATIONAL REALITY: Start the narrative with a visceral, specific scenario.
-   Not "your company faces challenges" but "Your Head of Procurement just forwarded
-   you an email from ${context.country}'s [real regulatory body]: your import licenses
-   for Q3 are under review. The [real local currency] ${context.currencySymbol || ''} 2.4M
-   shipment sitting in [real local port/hub] will incur [real local currency] 12,000/day
-   in demurrage starting tomorrow."
-
-2. TRIGGERING EVENT: Include a discrete event that JUST happened — not a trend.
-   It must be country-specific and reference real local institutions, laws, or market dynamics.
-
-3. CONSTRAINTS: Include at least 2 constraint types:
-   • REGULATORY: Name the REAL law or agency in ${context.country}
-   • POLITICAL: Include at least one "stated vs REAL reason" dynamic
-   • CULTURAL: Reference a REAL cultural business norm of ${context.country}
-   • FINANCIAL: Specific numbers in local currency
-   • TEMPORAL: A hard deadline tied to a real business cycle
-
-4. OPTIONS: Each must represent a fundamentally different strategic philosophy.
-   Use AISBP's honest assessment style — genuine pros AND cons for each.
-   No straw men. All options must be viable in some context.
-
-5. CONSEQUENCES: Each option's functional_consequence must describe
-   what happens in the NEXT 30-90 days — cascading, not isolated.
-   Include AISBP-style "what goes wrong" for suboptimal choices.
-
-6. THE CHAOS TAX: Quantify what doing nothing costs ($/month or $/year).
-
-Call the create_challenge function with your challenge now.`;
+Call the create_challenge function now.`;
 }
 
 // ---------------------------------------------------------------------------
@@ -417,25 +382,38 @@ function extractChallenge(data: any): any {
 // Normalize and validate challenge structure
 // ---------------------------------------------------------------------------
 function normalizeChallenge(c: any): any {
-  const title = c.title || c.challenge_name || c.challenge_title || '';
+  const title = c.title || c.challenge_name || '';
   const narrative = c.narrative || c.description || c.scenario || '';
   const urgency = c.urgency || 'MEDIUM';
   const options = c.options || [];
   let rawOutcomes = c.hidden_outcomes || c.outcomes || c.scoring || {};
   const optimal_rationale = c.optimal_rationale || c.rationale || '';
 
-  if (!title) throw new Error('Missing title in challenge');
-  if (!narrative) throw new Error('Missing narrative in challenge');
+  if (!title) throw new Error('Missing title');
+  if (!narrative) throw new Error('Missing narrative');
   if (!Array.isArray(options) || options.length < 3) throw new Error('Need at least 3 options');
 
-  const normalizedOptions = options.map((o: any, i: number) => ({
-    id: o.id || String.fromCharCode(65 + i),
+  // Ensure we have 5 options
+  const OPTION_IDS = ['A', 'B', 'C', 'D', 'E'];
+  const normalizedOptions = options.slice(0, 5).map((o: any, i: number) => ({
+    id: o.id || OPTION_IDS[i],
     text: o.text || o.description || '',
     strategy_reference: o.strategy_reference || o.reference || '',
   }));
 
+  // Pad to 5 if needed
+  while (normalizedOptions.length < 5) {
+    const idx = normalizedOptions.length;
+    normalizedOptions.push({
+      id: OPTION_IDS[idx],
+      text: `Maintain current operations with minor adjustments and monitor the situation closely before committing to any major strategic shift. This conservative approach minimizes immediate disruption but risks missing the window of opportunity.`,
+      strategy_reference: 'Similar to defensive strategies employed by established incumbents during market disruption periods.',
+    });
+  }
+
   const optionIds = normalizedOptions.map((o: any) => o.id);
 
+  // Parse outcomes
   let outcomesMap: Record<string, any> = {};
   if (Array.isArray(rawOutcomes)) {
     for (const item of rawOutcomes) {
@@ -444,7 +422,7 @@ function normalizeChallenge(c: any): any {
     }
     if (Object.keys(outcomesMap).length === 0) {
       rawOutcomes.forEach((item: any, i: number) => {
-        outcomesMap[optionIds[i] || String.fromCharCode(65 + i)] = item;
+        outcomesMap[optionIds[i] || OPTION_IDS[i]] = item;
       });
     }
   } else {
@@ -454,37 +432,79 @@ function normalizeChallenge(c: any): any {
   const findOutcome = (id: string): any => {
     if (outcomesMap[id]) return outcomesMap[id];
     if (outcomesMap[id.toLowerCase()]) return outcomesMap[id.toLowerCase()];
-    if (outcomesMap[`option_${id}`]) return outcomesMap[`option_${id}`];
     const idx = id.charCodeAt(0) - 65;
     const keys = Object.keys(outcomesMap);
     if (keys[idx]) return outcomesMap[keys[idx]];
     return null;
   };
 
+  // Valid classifications
+  const VALID_CLASSIFICATIONS = ['TOP_CORRECT', 'CORRECT', 'PARTIALLY_CORRECT', 'WRONG'];
+  
   const normalizedOutcomes: Record<string, any> = {};
   for (const id of optionIds) {
     const outcome = findOutcome(id) || {};
+    let classification = outcome.answer_classification || outcome.classification || '';
+    if (!VALID_CLASSIFICATIONS.includes(classification)) {
+      // Legacy: map from is_optimal/db_change
+      if (outcome.is_optimal) classification = 'TOP_CORRECT';
+      else classification = ''; // will be assigned below
+    }
+    
+    const scoring = SCORING[classification as keyof typeof SCORING] || null;
+    
     normalizedOutcomes[id] = {
-      db_change: typeof outcome.db_change === 'number' ? outcome.db_change : 10,
-      fv_impact_percent: typeof outcome.fv_impact_percent === 'number' ? outcome.fv_impact_percent : 0,
-      is_optimal: !!outcome.is_optimal || !!outcome.optimal,
-      functional_consequence: outcome.functional_consequence || outcome.consequence || outcome.feedback || 'Strategic decision with mixed implications.',
+      answer_classification: classification,
+      functional_consequence: outcome.functional_consequence || outcome.consequence || 'Strategic decision with mixed implications.',
+      // Include scoring data for client
+      ...(scoring ? {
+        cash_impact: scoring.cash_impact,
+        stability_change: scoring.stability,
+        reputation_change: scoring.reputation,
+        risk_change: scoring.risk,
+      } : {}),
     };
   }
 
-  // Ensure exactly one optimal
-  const optimalCount = Object.values(normalizedOutcomes).filter((o: any) => o.is_optimal).length;
-  if (optimalCount !== 1) {
-    let bestId = optionIds[0];
-    let bestScore = -Infinity;
-    for (const id of optionIds) {
-      normalizedOutcomes[id].is_optimal = false;
-      if (normalizedOutcomes[id].db_change > bestScore) {
-        bestScore = normalizedOutcomes[id].db_change;
-        bestId = id;
-      }
+  // Ensure correct distribution: 1×TOP_CORRECT, 1×CORRECT, 1×PARTIALLY_CORRECT, 2×WRONG
+  const classified = Object.entries(normalizedOutcomes);
+  const topCorrect = classified.filter(([, o]) => o.answer_classification === 'TOP_CORRECT');
+  const correct = classified.filter(([, o]) => o.answer_classification === 'CORRECT');
+  const partial = classified.filter(([, o]) => o.answer_classification === 'PARTIALLY_CORRECT');
+  const wrong = classified.filter(([, o]) => o.answer_classification === 'WRONG');
+  const unclassified = classified.filter(([, o]) => !VALID_CLASSIFICATIONS.includes(o.answer_classification));
+
+  // If classifications are missing or wrong, fix them
+  const needed: string[] = [];
+  if (topCorrect.length === 0) needed.push('TOP_CORRECT');
+  if (correct.length === 0) needed.push('CORRECT');
+  if (partial.length === 0) needed.push('PARTIALLY_CORRECT');
+  const wrongNeeded = Math.max(0, 2 - wrong.length);
+  for (let i = 0; i < wrongNeeded; i++) needed.push('WRONG');
+
+  if (needed.length > 0 && unclassified.length > 0) {
+    for (let i = 0; i < Math.min(needed.length, unclassified.length); i++) {
+      const [id] = unclassified[i];
+      normalizedOutcomes[id].answer_classification = needed[i];
     }
-    normalizedOutcomes[bestId].is_optimal = true;
+  }
+
+  // Final fix: if still no TOP_CORRECT, force one
+  const finalTopCorrect = Object.entries(normalizedOutcomes).filter(([, o]) => o.answer_classification === 'TOP_CORRECT');
+  if (finalTopCorrect.length === 0) {
+    // Pick a random option to be TOP_CORRECT
+    const randomIdx = Math.floor(Math.random() * optionIds.length);
+    normalizedOutcomes[optionIds[randomIdx]].answer_classification = 'TOP_CORRECT';
+  }
+
+  // Apply scoring based on classification
+  for (const id of optionIds) {
+    const cls = normalizedOutcomes[id].answer_classification as keyof typeof SCORING;
+    const scoring = SCORING[cls] || SCORING.WRONG;
+    normalizedOutcomes[id].cash_impact = scoring.cash_impact;
+    normalizedOutcomes[id].stability_change = scoring.stability;
+    normalizedOutcomes[id].reputation_change = scoring.reputation;
+    normalizedOutcomes[id].risk_change = scoring.risk;
   }
 
   return {
@@ -531,7 +551,6 @@ Deno.serve(async (req) => {
 
     const userPrompt = buildUserPrompt(context, currentDay);
 
-    // Primary attempt: tool calling for structured output
     const data = await callAI({
       model: 'google/gemini-2.5-flash',
       messages: [
@@ -541,7 +560,7 @@ Deno.serve(async (req) => {
       tools: [CHALLENGE_TOOL],
       tool_choice: { type: 'function', function: { name: 'create_challenge' } },
       temperature: 0.85,
-      max_tokens: 4096,
+      max_tokens: 5000,
     }, LOVABLE_API_KEY);
 
     let challenge: any;
@@ -554,15 +573,14 @@ Deno.serve(async (req) => {
         model: 'google/gemini-2.5-flash',
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: userPrompt + '\n\nIMPORTANT: Return ONLY a raw JSON object with keys: title, narrative, urgency, options (array with id/text/strategy_reference), hidden_outcomes (array with option_id/db_change/fv_impact_percent/is_optimal/functional_consequence), optimal_rationale. No markdown. Start with { end with }.' },
+          { role: 'user', content: userPrompt + '\n\nIMPORTANT: Return ONLY raw JSON. Keys: title, narrative, urgency, options (array of 5 with id/text/strategy_reference), hidden_outcomes (array of 5 with option_id/answer_classification/functional_consequence), optimal_rationale. No markdown.' },
         ],
         temperature: 0.7,
-        max_tokens: 4096,
+        max_tokens: 5000,
       }, LOVABLE_API_KEY);
 
       const fallbackContent = fallbackData.choices?.[0]?.message?.content;
       if (!fallbackContent) throw new Error('Empty fallback response');
-      console.log('Fallback response (first 300):', fallbackContent.substring(0, 300));
       const rawFallback = extractJSON(fallbackContent);
       challenge = normalizeChallenge(rawFallback);
     }

@@ -49,17 +49,21 @@ const GameDashboard = ({ user, sessionData, onLogout }: GameDashboardProps) => {
   });
 
   // Show Game Over screen when game ends
-  if (gameState.isGameOver) {
+  if (gameState.gameStatus === 'BANKRUPT' || gameState.gameStatus === 'COMPLETED') {
     return (
       <GameOverScreen
         finalStats={{
           daysPlayed: gameState.currentDay - 1,
-          finalFV: gameState.financialValue,
-          peakFV: gameState.peakFV,
+          finalCash: gameState.cash,
+          peakCash: gameState.peakCash,
+          finalStability: gameState.stabilityScore,
+          finalReputation: gameState.reputationScore,
+          finalRisk: gameState.riskLevel,
           totalDecisions: gameState.totalDecisions,
           optimalDecisions: gameState.optimalDecisions,
-          streak: gameState.streak,
+          correctStreak: gameState.correctStreak,
         }}
+        gameStatus={gameState.gameStatus}
         sessionData={{
           country: sessionData.country,
           mainSector: sessionData.mainSector,
@@ -87,7 +91,7 @@ const GameDashboard = ({ user, sessionData, onLogout }: GameDashboardProps) => {
               THE LEADERSHIP MATRIX
             </h1>
             <span className="hidden md:inline-block px-3 py-1 rounded-full bg-primary/10 border border-primary/30 text-primary text-xs font-mono">
-              DAY {gameState.currentDay} • {gameState.isActive ? 'ACTIVE' : 'ENDED'}
+              DAY {gameState.currentDay}/30 • {gameState.gameStatus}
             </span>
           </div>
 
@@ -126,10 +130,13 @@ const GameDashboard = ({ user, sessionData, onLogout }: GameDashboardProps) => {
           {/* Left column - Metrics */}
           <aside className="lg:col-span-3">
             <MetricsPanel
-              dailyPoints={gameState.dailyPoints}
-              financialValue={gameState.financialValue}
+              cash={gameState.cash}
+              stabilityScore={gameState.stabilityScore}
+              reputationScore={gameState.reputationScore}
+              riskLevel={gameState.riskLevel}
               day={gameState.currentDay}
-              streak={gameState.streak}
+              correctStreak={gameState.correctStreak}
+              wrongStreak={gameState.wrongStreak}
             />
           </aside>
 
@@ -182,7 +189,7 @@ const GameDashboard = ({ user, sessionData, onLogout }: GameDashboardProps) => {
         feedback={feedbackData}
       />
 
-      {/* Mr. Morgan - Enhanced AI Strategic Coach */}
+      {/* Mr. Morgan */}
       <MrMorganEnhanced
         context={{
           country: sessionData.country,
@@ -192,8 +199,8 @@ const GameDashboard = ({ user, sessionData, onLogout }: GameDashboardProps) => {
           briefing: sessionData.briefing,
           difficulty: sessionData.difficultyLevel,
           currentDay: gameState.currentDay,
-          financialValue: gameState.financialValue,
-          dailyPoints: gameState.dailyPoints,
+          financialValue: gameState.cash,
+          dailyPoints: gameState.stabilityScore,
         }}
         currentChallenge={currentChallenge || undefined}
       />
