@@ -14,7 +14,6 @@ import { useExistingSession } from '@/hooks/useExistingSession';
 
 type AppState = 'landing' | 'session-choice' | 'initializing' | 'playing';
 
-// Helper function for formatting currency values
 function formatCurrency(value: number): string {
   if (value >= 1000000) {
     return `$${(value / 1000000).toFixed(1)}M`;
@@ -41,7 +40,6 @@ interface SessionData {
   difficultyLevel: string;
 }
 
-// Maps wizard output to session data format
 interface WizardOutput {
   country: string;
   countryData?: { code: string; currencySymbol: string };
@@ -67,7 +65,6 @@ const Index = () => {
     setIsLoaded(true);
   }, []);
 
-  // Sync auth state
   useEffect(() => {
     if (authUser && !authLoading) {
       setUser({
@@ -112,7 +109,6 @@ const Index = () => {
   };
 
   const handleInitComplete = (wizardData: WizardOutput) => {
-    // Map wizard output to session data format
     const sessionData: SessionData = {
       country: wizardData.country,
       countryCode: wizardData.countryData?.code,
@@ -139,12 +135,10 @@ const Index = () => {
     return (
       <div className="min-h-screen bg-background relative overflow-hidden flex items-center justify-center p-4">
         <MatrixBackground />
-        <GlowingOrb size="xl" color="primary" className="-top-64 -left-64" />
-        <GlowingOrb size="lg" color="magenta" className="bottom-0 -right-48" />
 
         <div className="relative z-10 max-w-2xl w-full space-y-8">
           <div className="text-center">
-            <h1 className="font-display text-4xl md:text-5xl font-bold text-glow mb-4">
+            <h1 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-4">
               Welcome Back, {user.name || user.email.split('@')[0]}
             </h1>
             <p className="text-muted-foreground text-lg">
@@ -161,14 +155,14 @@ const Index = () => {
             <div className="grid gap-6">
               {existingSession && (
                 <Card 
-                  className="border-primary/50 bg-card/80 backdrop-blur-xl cursor-pointer hover:border-primary hover:shadow-glow transition-all group"
+                  className="border-primary/30 bg-card cursor-pointer hover:border-primary hover:shadow-md transition-all group"
                   onClick={handleContinueSession}
                 >
                   <CardContent className="p-6">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-3">
-                          <div className="w-12 h-12 rounded-lg bg-primary/20 flex items-center justify-center group-hover:scale-110 transition-transform">
+                          <div className="w-12 h-12 rounded-sm bg-primary/10 flex items-center justify-center group-hover:scale-105 transition-transform">
                             <Play className="w-6 h-6 text-primary" />
                           </div>
                           <div>
@@ -181,7 +175,7 @@ const Index = () => {
                           </div>
                         </div>
 
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 p-4 rounded-lg bg-background/50">
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4 p-4 rounded-sm bg-muted/50">
                           <div className="text-center">
                             <div className="flex items-center justify-center gap-1 text-primary mb-1">
                               <Calendar className="w-4 h-4" />
@@ -203,7 +197,7 @@ const Index = () => {
                             <span className="text-xs text-muted-foreground block">Points</span>
                           </div>
                           <div className="text-center">
-                            <span className="font-mono font-bold text-accent-magenta capitalize">
+                            <span className="font-mono font-bold text-primary capitalize">
                               {existingSession.contextVector.difficulty.toLowerCase().replace('_', ' ')}
                             </span>
                             <span className="text-xs text-muted-foreground block">Difficulty</span>
@@ -211,10 +205,10 @@ const Index = () => {
                         </div>
 
                         <div className="mt-4 flex flex-wrap gap-2">
-                          <span className="px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-mono">
+                          <span className="px-3 py-1 rounded-sm bg-primary/10 text-primary text-xs font-mono">
                             {existingSession.contextVector.country}
                           </span>
-                          <span className="px-3 py-1 rounded-full bg-accent-cyan/10 text-accent-cyan text-xs font-mono">
+                          <span className="px-3 py-1 rounded-sm bg-accent-cyan/10 text-accent-cyan text-xs font-mono">
                             {existingSession.contextVector.industry}
                           </span>
                         </div>
@@ -226,14 +220,14 @@ const Index = () => {
               )}
 
               <Card 
-                className="border-border bg-card/60 backdrop-blur-xl cursor-pointer hover:border-accent-magenta/50 hover:shadow-[0_0_30px_hsl(320_100%_60%/0.2)] transition-all group"
+                className="border-border bg-card cursor-pointer hover:border-foreground/30 hover:shadow-md transition-all group"
                 onClick={handleNewSession}
               >
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-lg bg-accent-magenta/20 flex items-center justify-center group-hover:scale-110 transition-transform">
-                        <Plus className="w-6 h-6 text-accent-magenta" />
+                      <div className="w-12 h-12 rounded-sm bg-foreground/5 flex items-center justify-center group-hover:scale-105 transition-transform">
+                        <Plus className="w-6 h-6 text-foreground" />
                       </div>
                       <div>
                         <h3 className="font-display text-xl font-bold text-foreground">
@@ -246,7 +240,7 @@ const Index = () => {
                         </p>
                       </div>
                     </div>
-                    <ArrowRight className="w-6 h-6 text-accent-magenta opacity-0 group-hover:opacity-100 transition-opacity" />
+                    <ArrowRight className="w-6 h-6 text-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                   </div>
                 </CardContent>
               </Card>
@@ -294,24 +288,19 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background relative overflow-hidden">
       <MatrixBackground />
-      
-      {/* Glowing orbs for ambient lighting */}
-      <GlowingOrb size="xl" color="primary" className="-top-64 -left-64" />
-      <GlowingOrb size="lg" color="magenta" className="top-1/2 -right-48" />
-      <GlowingOrb size="md" color="green" className="-bottom-32 left-1/4" />
-
-      {/* Grid overlay */}
-      <div className="absolute inset-0 grid-pattern opacity-20 pointer-events-none" />
 
       {/* Navigation */}
       <nav className="relative z-20 container mx-auto px-4 py-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-primary/20 border border-primary/40 flex items-center justify-center shadow-glow">
-            <Zap className="w-5 h-5 text-primary" />
+          <div className="w-10 h-10 rounded-sm bg-primary flex items-center justify-center">
+            <Zap className="w-5 h-5 text-primary-foreground" />
           </div>
-          <span className="font-display font-bold text-xl tracking-tight text-foreground">
-            TLM
-          </span>
+          <div>
+            <span className="font-display font-bold text-xl tracking-tight text-foreground block leading-none">
+              EXECUTIVE FORGE
+            </span>
+            <span className="text-[10px] text-muted-foreground font-mono tracking-widest">THE LEADERSHIP MATRIX</span>
+          </div>
         </div>
         
         <div className="flex items-center gap-3">
@@ -337,11 +326,11 @@ const Index = () => {
       {showLeaderboard && <Leaderboard onClose={() => setShowLeaderboard(false)} />}
 
       {/* Hero section */}
-      <main className="relative z-10 container mx-auto px-4 pt-12 md:pt-24 pb-20">
-        <div className="max-w-4xl mx-auto text-center">
+      <main className="relative z-10 container mx-auto px-4 pt-16 md:pt-32 pb-20">
+        <div className="max-w-4xl mx-auto">
           {/* Status badge */}
           <div 
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/30 mb-8 transition-all duration-700 ${
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-primary/5 border border-primary/20 mb-8 transition-all duration-700 ${
               isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4'
             }`}
           >
@@ -349,37 +338,35 @@ const Index = () => {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
             </span>
-            <span className="text-sm font-mono text-primary">SYSTEM ONLINE • v2.0 MAP</span>
+            <span className="text-sm font-mono text-primary">SYSTEM ONLINE • v2.0</span>
           </div>
 
-          {/* Title */}
+          {/* Title - AISBP condensed bold style */}
           <h1 
-            className={`font-display text-5xl md:text-7xl lg:text-8xl font-black tracking-tight mb-6 transition-all duration-700 delay-100 ${
+            className={`font-display text-7xl md:text-8xl lg:text-[10rem] font-bold tracking-tight leading-[0.85] mb-8 transition-all duration-700 delay-100 ${
               isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
             }`}
           >
-            <span className="text-foreground">THE</span>
-            <br />
-            <span className="text-glow-intense bg-clip-text text-transparent bg-gradient-to-r from-primary via-accent-cyan to-accent-magenta">
-              LEADERSHIP
-            </span>
-            <br />
-            <span className="text-foreground">MATRIX</span>
+            <span className="text-foreground block" style={{ color: 'hsl(0 0% 7%)' }}>THE</span>
+            <span className="block" style={{ color: 'hsl(0 84% 44%)' }}>LEADERSHIP</span>
+            <span className="text-foreground block" style={{ color: 'hsl(0 0% 7%)' }}>MATRIX</span>
           </h1>
 
           {/* Subtitle */}
+          <div className="border-t-2 border-primary w-20 mb-6" />
           <p 
-            className={`text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed transition-all duration-700 delay-200 ${
+            className={`text-lg md:text-xl text-muted-foreground max-w-xl mb-10 leading-relaxed transition-all duration-700 delay-200 ${
               isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
             }`}
           >
-            A hyper-realistic business simulation where every decision shapes your corporate destiny. 
-            Face AI-generated challenges calibrated to your industry. Lead. Adapt. Survive.
+            50 Real-World Challenges from 10 Industries.
+            <br />
+            A Manager's Workbook — Digitized.
           </p>
 
           {/* CTA buttons */}
           <div 
-            className={`flex flex-col sm:flex-row items-center justify-center gap-4 mb-16 transition-all duration-700 delay-300 ${
+            className={`flex flex-col sm:flex-row items-start gap-4 mb-20 transition-all duration-700 delay-300 ${
               isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
             }`}
           >
@@ -389,7 +376,7 @@ const Index = () => {
               onClick={() => setShowAuth(true)}
               className="w-full sm:w-auto"
             >
-              ENTER THE MATRIX
+              BEGIN SIMULATION
               <ArrowRight className="w-5 h-5" />
             </Button>
             <Button
@@ -407,8 +394,8 @@ const Index = () => {
               isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
             }`}
           >
-            <div className="group p-6 rounded-xl bg-card/60 backdrop-blur-sm border border-border hover:border-primary/50 transition-all duration-300 hover:shadow-glow">
-              <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+            <div className="group p-6 rounded-sm bg-card border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-md">
+              <div className="w-12 h-12 rounded-sm bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/15 transition-colors">
                 <TrendingUp className="w-6 h-6 text-primary" />
               </div>
               <h3 className="font-display font-semibold text-foreground mb-2">Dynamic Challenges</h3>
@@ -417,55 +404,40 @@ const Index = () => {
               </p>
             </div>
 
-            <div className="group p-6 rounded-xl bg-card/60 backdrop-blur-sm border border-border hover:border-accent-magenta/50 transition-all duration-300 hover:shadow-[0_0_30px_hsl(320_100%_60%/0.3)]">
-              <div className="w-12 h-12 rounded-lg bg-accent-magenta/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <Shield className="w-6 h-6 text-accent-magenta" />
+            <div className="group p-6 rounded-sm bg-card border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-md">
+              <div className="w-12 h-12 rounded-sm bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/15 transition-colors">
+                <Shield className="w-6 h-6 text-primary" />
               </div>
-              <h3 className="font-display font-semibold text-foreground mb-2">Real Consequences</h3>
+              <h3 className="font-display font-semibold text-foreground mb-2">Risk Management</h3>
               <p className="text-sm text-muted-foreground">
-                Every decision impacts your Financial Value and Daily Points. One wrong move could end your run.
+                Navigate complex trade-offs with real-time financial impact analysis and strategic feedback.
               </p>
             </div>
 
-            <div className="group p-6 rounded-xl bg-card/60 backdrop-blur-sm border border-border hover:border-accent-green/50 transition-all duration-300 hover:shadow-[0_0_30px_hsl(160_100%_45%/0.3)]">
-              <div className="w-12 h-12 rounded-lg bg-accent-green/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                <Users className="w-6 h-6 text-accent-green" />
+            <div className="group p-6 rounded-sm bg-card border border-border hover:border-primary/30 transition-all duration-300 hover:shadow-md">
+              <div className="w-12 h-12 rounded-sm bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/15 transition-colors">
+                <Users className="w-6 h-6 text-primary" />
               </div>
-              <h3 className="font-display font-semibold text-foreground mb-2">Global Context</h3>
+              <h3 className="font-display font-semibold text-foreground mb-2">AI Strategic Coach</h3>
               <p className="text-sm text-muted-foreground">
-                Economic vectors and regulations calibrated to your chosen market region.
+                Mr. Morgan — your personal AI advisor with deep AISBP strategic framework knowledge.
               </p>
             </div>
+          </div>
+
+          {/* Author credit */}
+          <div className="mt-16 pt-8 border-t border-border">
+            <p className="text-sm text-muted-foreground">
+              Based on the book <span className="font-semibold text-foreground">"AI Solved Business Problems"</span> by <span className="font-semibold text-foreground">Davor Mulalić</span>
+            </p>
           </div>
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="relative z-10 border-t border-border bg-card/40 backdrop-blur-xl">
-        <div className="container mx-auto px-4 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-sm text-muted-foreground">
-            © 2024 The Leadership Matrix. Simulation for training purposes only.
-          </p>
-          <div className="flex items-center gap-6 text-sm text-muted-foreground">
-            <a href="#" className="hover:text-primary transition-colors">Privacy</a>
-            <a href="#" className="hover:text-primary transition-colors">Terms</a>
-            <a href="#" className="hover:text-primary transition-colors">Contact</a>
-          </div>
-        </div>
-      </footer>
-
-      {/* Auth Modal */}
       <AuthModal
         isOpen={showAuth}
         onClose={() => setShowAuth(false)}
         onSuccess={handleAuthSuccess}
-      />
-
-      {/* Mr. Morgan - Landing Page Coach */}
-      <MrMorgan 
-        variant="coach"
-        message="Hello! I'm Mr. Morgan, your personal strategic advisor. I've coached thousands of business leaders through complex decisions. Ready to test your leadership skills? Enter the Matrix and let's begin your journey to excellence!"
-        className="fixed left-6 bottom-6 z-50"
       />
     </div>
   );

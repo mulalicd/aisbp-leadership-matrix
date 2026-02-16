@@ -4,18 +4,18 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const cardVariants = cva(
-  "rounded-xl text-card-foreground transition-all duration-300",
+  "rounded-sm text-card-foreground transition-all duration-200",
   {
     variants: {
       variant: {
         default: "bg-card border border-border shadow-card",
         elevated: "bg-card border border-border shadow-elevated",
-        gradient: "bg-gradient-to-br from-card to-muted/50 border border-border/50 shadow-card",
-        glass: "bg-card/60 backdrop-blur-xl border border-border/50 shadow-card",
-        glow: "bg-card border border-primary/30 shadow-glow hover:shadow-glow-intense hover:border-primary/50",
-        holographic: "bg-card border border-primary/30 shadow-card",
-        communique: "bg-gradient-to-br from-card to-muted/50 border-l-4 border-l-accent-amber border border-border shadow-elevated",
-        matrix: "bg-muted/30 border border-primary/20 shadow-card relative overflow-hidden",
+        gradient: "bg-card border border-border shadow-card",
+        glass: "bg-card border border-border shadow-card",
+        glow: "bg-card border border-primary/20 shadow-sm hover:shadow-md hover:border-primary/40",
+        holographic: "bg-card border border-foreground/10 shadow-card",
+        communique: "bg-card border-l-4 border-l-primary border border-border shadow-elevated",
+        matrix: "bg-muted/30 border border-border shadow-card relative overflow-hidden",
       },
     },
     defaultVariants: {
