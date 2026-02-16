@@ -21,10 +21,10 @@ const GlowingOrb = ({
   };
 
   const colorClasses = {
-    primary: 'from-primary/40 via-primary/20 to-transparent',
-    magenta: 'from-accent-magenta/40 via-accent-magenta/20 to-transparent',
-    green: 'from-accent-green/40 via-accent-green/20 to-transparent',
-    amber: 'from-accent-amber/40 via-accent-amber/20 to-transparent',
+    primary: 'from-primary/5 via-primary/3 to-transparent',
+    magenta: 'from-primary/4 via-primary/2 to-transparent',
+    green: 'from-accent-green/5 via-accent-green/2 to-transparent',
+    amber: 'from-accent-amber/5 via-accent-amber/2 to-transparent',
   };
 
   return (
@@ -33,7 +33,6 @@ const GlowingOrb = ({
         'absolute rounded-full bg-gradient-radial blur-3xl',
         sizeClasses[size],
         colorClasses[color],
-        pulse && 'animate-pulse',
         className
       )}
     />

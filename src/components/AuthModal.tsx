@@ -32,7 +32,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
       if (mode === 'login') {
         const { user } = await signIn(formData.email, formData.password);
         if (user) {
-          toast.success('Access granted. Welcome back, Operator.');
+          toast.success('Access granted. Welcome back.');
           onSuccess({ 
             id: user.id,
             email: user.email || formData.email, 
@@ -41,13 +41,13 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
         }
       } else {
         if (formData.password.length < 6) {
-          toast.error('Access code must be at least 6 characters.');
+          toast.error('Password must be at least 6 characters.');
           setIsLoading(false);
           return;
         }
         const { user } = await signUp(formData.email, formData.password, formData.name);
         if (user) {
-          toast.success('Registration complete. Welcome to The Matrix.');
+          toast.success('Registration complete. Welcome to Executive Forge.');
           onSuccess({ 
             id: user.id,
             email: user.email || formData.email, 
@@ -58,9 +58,9 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
     } catch (error: any) {
       console.error('Auth error:', error);
       if (error.message?.includes('Invalid login credentials')) {
-        toast.error('Invalid credentials. Verify email and access code.');
+        toast.error('Invalid credentials. Please try again.');
       } else if (error.message?.includes('already registered')) {
-        toast.error('Email already registered. Use Access System instead.');
+        toast.error('Email already registered. Use login instead.');
       } else {
         toast.error(error.message || 'Authentication failed. Please try again.');
       }
@@ -71,24 +71,23 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-card border-primary/30 shadow-glow sm:max-w-md">
-        <div className="absolute inset-0 bg-gradient-glow opacity-50 pointer-events-none" />
-        
+      <DialogContent className="bg-card border-border shadow-elevated sm:max-w-md">
         <DialogHeader className="relative">
-          <DialogTitle className="font-display text-2xl font-bold text-foreground text-center">
-            {mode === 'login' ? 'OPERATOR ACCESS' : 'SYSTEM REGISTRATION'}
+          <div className="w-full h-1 bg-primary absolute -top-6 left-0 right-0" />
+          <DialogTitle className="font-display text-2xl font-bold text-foreground text-center pt-2">
+            {mode === 'login' ? 'OPERATOR ACCESS' : 'REGISTRATION'}
           </DialogTitle>
           <p className="text-muted-foreground text-center text-sm mt-2">
             {mode === 'login' 
-              ? 'Enter your credentials to access The Leadership Matrix' 
-              : 'Initialize your operator profile'}
+              ? 'Enter your credentials to access Executive Forge' 
+              : 'Create your operator profile'}
           </p>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-5 relative mt-4">
           {mode === 'register' && (
             <div className="space-y-2 animate-fade-in-up">
-              <Label htmlFor="name" className="text-muted-foreground text-xs uppercase tracking-wider">
+              <Label htmlFor="name" className="text-muted-foreground text-xs uppercase tracking-wider font-mono">
                 Operator Name
               </Label>
               <div className="relative">
@@ -106,7 +105,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           )}
 
           <div className="space-y-2">
-            <Label htmlFor="email" className="text-muted-foreground text-xs uppercase tracking-wider">
+            <Label htmlFor="email" className="text-muted-foreground text-xs uppercase tracking-wider font-mono">
               Email Address
             </Label>
             <div className="relative">
@@ -125,8 +124,8 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="password" className="text-muted-foreground text-xs uppercase tracking-wider">
-              Access Code
+            <Label htmlFor="password" className="text-muted-foreground text-xs uppercase tracking-wider font-mono">
+              Password
             </Label>
             <div className="relative">
               <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -158,7 +157,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
               </>
             ) : (
               <>
-                {mode === 'login' ? 'ACCESS SYSTEM' : 'INITIALIZE PROFILE'}
+                {mode === 'login' ? 'ACCESS SYSTEM' : 'CREATE PROFILE'}
                 <ArrowRight className="w-4 h-4" />
               </>
             )}
@@ -172,7 +171,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
             >
               {mode === 'login' 
                 ? "New operator? Register here" 
-                : "Already registered? Access here"}
+                : "Already registered? Login here"}
             </button>
           </div>
         </form>

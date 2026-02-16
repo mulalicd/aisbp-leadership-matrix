@@ -5,16 +5,16 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground shadow-glow hover:shadow-glow-intense hover:bg-primary/90 active:scale-[0.98]",
+          "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 active:scale-[0.98]",
         destructive:
           "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
-          "border border-primary/50 bg-transparent text-primary hover:bg-primary/10 hover:border-primary hover:shadow-glow",
+          "border border-foreground/20 bg-transparent text-foreground hover:bg-foreground/5 hover:border-foreground/40",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost:
@@ -22,19 +22,19 @@ const buttonVariants = cva(
         link:
           "text-primary underline-offset-4 hover:underline",
         hero:
-          "relative bg-gradient-to-r from-primary to-accent text-primary-foreground font-semibold shadow-glow hover:shadow-glow-intense hover:scale-105 active:scale-[0.98] overflow-hidden before:absolute before:inset-0 before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent before:translate-x-[-200%] hover:before:translate-x-[200%] before:transition-transform before:duration-700",
+          "bg-primary text-primary-foreground font-display tracking-wider font-semibold shadow-md hover:bg-primary/90 hover:shadow-lg active:scale-[0.98]",
         holographic:
-          "relative bg-gradient-to-r from-accent-magenta via-primary to-accent-green text-foreground font-semibold border border-primary/30 hover:border-primary/60 shadow-glow hover:shadow-glow-intense active:scale-[0.98]",
+          "bg-foreground text-background font-display tracking-wider font-semibold hover:bg-foreground/90 active:scale-[0.98]",
         matrix:
-          "bg-card border border-primary/40 text-primary hover:bg-primary/10 hover:border-primary hover:shadow-glow font-mono uppercase tracking-wider",
+          "bg-card border border-border text-foreground hover:bg-muted hover:border-foreground/30 font-mono uppercase tracking-wider",
         urgent:
-          "bg-accent-amber/20 border border-accent-amber text-accent-amber hover:bg-accent-amber/30 hover:shadow-[0_0_20px_hsl(40_100%_55%/0.3)] font-semibold",
+          "bg-primary/10 border border-primary text-primary hover:bg-primary/20 font-display tracking-wider font-semibold",
       },
       size: {
         default: "h-10 px-5 py-2",
-        sm: "h-9 rounded-md px-3 text-xs",
-        lg: "h-12 rounded-lg px-8 text-base",
-        xl: "h-14 rounded-xl px-10 text-lg",
+        sm: "h-9 rounded-sm px-3 text-xs",
+        lg: "h-12 rounded-sm px-8 text-base",
+        xl: "h-14 rounded-sm px-10 text-lg",
         icon: "h-10 w-10",
       },
     },
