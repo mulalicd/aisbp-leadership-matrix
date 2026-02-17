@@ -326,8 +326,8 @@ const Index = () => {
       {showLeaderboard && <Leaderboard onClose={() => setShowLeaderboard(false)} />}
 
       {/* Hero section */}
-      <main className="relative z-10 container mx-auto px-4 pt-16 md:pt-32 pb-20">
-        <div className="max-w-4xl mx-auto">
+      <main className="relative z-10 w-full px-4 sm:px-6 lg:px-8 pt-12 md:pt-24 pb-20">
+        <div className="max-w-7xl mx-auto">
           {/* Status badge */}
           <div 
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-primary/5 border border-primary/20 mb-8 transition-all duration-700 ${
@@ -359,9 +359,9 @@ const Index = () => {
               isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
             }`}
           >
-            50 Real-World Challenges from 10 Industries.
+            Real-World Challenges from many Industries.
             <br />
-            A Manager's Workbook — Digitized.
+            AI SOLVED BUSINESS PROBLEMS A, Manager's Workbook — Inspired
           </p>
 
           {/* CTA buttons */}
@@ -425,11 +425,19 @@ const Index = () => {
             </div>
           </div>
 
-          {/* Author credit */}
-          <div className="mt-16 pt-8 border-t border-border">
+          {/* Author credit & Footer */}
+          <div className="mt-16 pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">
             <p className="text-sm text-muted-foreground">
               Based on the book <span className="font-semibold text-foreground">"AI Solved Business Problems"</span> by <span className="font-semibold text-foreground">Davor Mulalić</span>
             </p>
+            <a 
+              href="https://mulalic.ai-studio.wiki/" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="text-xs text-muted-foreground/60 hover:text-primary transition-colors"
+            >
+              mulalic.ai-studio.wiki
+            </a>
           </div>
         </div>
       </main>
