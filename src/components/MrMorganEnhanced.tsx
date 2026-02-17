@@ -186,7 +186,7 @@ const MrMorganEnhanced = ({ context, currentChallenge, className }: MrMorganEnha
     <div className={cn('fixed bottom-6 right-6 z-50', className)}>
       {/* Chat Panel */}
       {showChat && (
-        <div className="absolute bottom-full right-0 mb-4 w-[420px] animate-scale-in origin-bottom-right">
+        <div className="absolute bottom-full right-0 mb-4 w-[calc(100vw-3rem)] sm:w-[420px] max-w-[420px] animate-scale-in origin-bottom-right">
           <div className="bg-card/98 backdrop-blur-xl rounded-2xl border border-primary/30 shadow-[0_0_60px_hsl(var(--primary)/0.25)] overflow-hidden">
             {/* Header */}
             <div className="relative bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-4 border-b border-border">
@@ -267,7 +267,14 @@ const MrMorganEnhanced = ({ context, currentChallenge, className }: MrMorganEnha
                           : 'bg-muted rounded-bl-md'
                       )}
                     >
-                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                      {msg.role === 'assistant' ? (
+                        <div 
+                          className="prose prose-sm max-w-none [&>p]:mb-2 [&>ul]:ml-4 [&>ol]:ml-4 [&>h1]:text-base [&>h2]:text-sm [&>h3]:text-sm [&>h1]:font-bold [&>h2]:font-bold [&>h3]:font-semibold"
+                          dangerouslySetInnerHTML={{ __html: msg.content }} 
+                        />
+                      ) : (
+                        <p className="whitespace-pre-wrap">{msg.content}</p>
+                      )}
                     </div>
                   </div>
                 ))}
