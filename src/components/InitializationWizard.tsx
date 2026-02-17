@@ -497,7 +497,9 @@ const InitializationWizard = ({ onComplete }: InitializationWizardProps) => {
         </div>
 
         <CardContent className="pt-8 pb-6">
-          {renderStep()}
+          <div key={step}>
+            {renderStep()}
+          </div>
 
           <div className="flex justify-between mt-8 pt-6 border-t border-border">
             <Button
