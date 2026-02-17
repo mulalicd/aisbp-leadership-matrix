@@ -343,7 +343,7 @@ const Index = () => {
 
           {/* Title - AISBP condensed bold style */}
           <h1 
-            className={`font-display text-7xl md:text-8xl lg:text-[10rem] font-bold tracking-tight leading-[0.85] mb-8 transition-all duration-700 delay-100 ${
+            className={`font-display text-5xl sm:text-7xl md:text-8xl lg:text-[10rem] font-bold tracking-tight leading-[0.85] mb-8 transition-all duration-700 delay-100 ${
               isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
             }`}
           >
@@ -390,7 +390,7 @@ const Index = () => {
 
           {/* Feature cards */}
           <div 
-            className={`grid md:grid-cols-3 gap-6 transition-all duration-700 delay-400 ${
+            className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 transition-all duration-700 delay-400 ${
               isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
             }`}
           >
