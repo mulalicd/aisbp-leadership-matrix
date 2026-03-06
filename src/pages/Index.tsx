@@ -8,6 +8,7 @@ import InitializationWizard from '@/components/InitializationWizard';
 import GameDashboard from '@/components/GameDashboard';
 import MrMorgan from '@/components/MrMorgan';
 import Leaderboard from '@/components/Leaderboard';
+import DemoModal from '@/components/DemoModal';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
 import { useExistingSession } from '@/hooks/useExistingSession';
@@ -54,6 +55,7 @@ const Index = () => {
   const [appState, setAppState] = useState<AppState>('landing');
   const [showAuth, setShowAuth] = useState(false);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
+  const [showDemo, setShowDemo] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [sessionData, setSessionData] = useState<SessionData | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -383,6 +385,7 @@ const Index = () => {
               variant="outline"
               size="xl"
               className="w-full sm:w-auto"
+              onClick={() => setShowDemo(true)}
             >
               View Demo
             </Button>
@@ -446,6 +449,12 @@ const Index = () => {
         isOpen={showAuth}
         onClose={() => setShowAuth(false)}
         onSuccess={handleAuthSuccess}
+      />
+
+      <DemoModal
+        isOpen={showDemo}
+        onClose={() => setShowDemo(false)}
+        onStartSimulation={() => setShowAuth(true)}
       />
     </div>
   );
