@@ -68,7 +68,7 @@ const GameOverScreen = ({ finalStats, gameStatus, sessionData, userId, sessionId
       <div className="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.1)_50%)] bg-[length:100%_4px] pointer-events-none opacity-20" />
 
       <div className={cn(
-        "max-w-4xl w-full transition-all duration-1000 transform",
+        "max-w-4xl xl:max-w-5xl 2xl:max-w-6xl w-full transition-all duration-1000 transform",
         showContent ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
       )}>
         {/* Title */}

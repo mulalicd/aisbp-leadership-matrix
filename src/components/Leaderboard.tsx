@@ -70,7 +70,7 @@ const Leaderboard = ({ onClose }: LeaderboardProps) => {
 
   return (
     <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm overflow-auto">
-      <div className="container mx-auto px-4 py-8 max-w-5xl">
+      <div className="w-full max-w-6xl xl:max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-accent-cyan flex items-center justify-center shadow-glow">

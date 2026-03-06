@@ -138,7 +138,7 @@ const Index = () => {
       <div className="min-h-screen bg-background relative overflow-hidden flex items-center justify-center p-4">
         <MatrixBackground />
 
-        <div className="relative z-10 max-w-2xl w-full space-y-8">
+        <div className="relative z-10 max-w-2xl xl:max-w-3xl w-full space-y-8">
           <div className="text-center">
             <h1 className="font-display text-4xl md:text-5xl font-bold text-foreground mb-4">
               Welcome Back, {user.name || user.email.split('@')[0]}

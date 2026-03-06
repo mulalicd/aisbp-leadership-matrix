@@ -213,7 +213,7 @@ const ChallengeCard = ({ challenge, onSubmit, isSubmitting, currentDay = 1 }: Ch
         </div>
 
         {/* Submit */}
-        <div className="flex items-center justify-between pt-4 border-t border-border">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-4 border-t border-border">
           <div className="text-xs text-muted-foreground font-mono">
             {selectedOption 
               ? `OPTION ${selectedOption} SELECTED` 
@@ -224,7 +224,7 @@ const ChallengeCard = ({ challenge, onSubmit, isSubmitting, currentDay = 1 }: Ch
             size="lg"
             onClick={handleSubmit}
             disabled={!selectedOption || isSubmitting}
-            className="min-w-[220px]"
+            className="w-full sm:w-auto sm:min-w-[220px]"
           >
             {isSubmitting ? (
               <>
