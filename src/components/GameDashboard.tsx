@@ -79,13 +79,13 @@ const GameDashboard = ({ user, sessionData, onLogout }: GameDashboardProps) => {
   }
 
   return (
-    <div className="min-h-screen bg-background relative overflow-hidden">
+    <div className="min-h-screen bg-background relative overflow-hidden w-full">
       <GlowingOrb size="xl" color="primary" className="-top-96 -right-96 opacity-50" pulse={false} />
       <GlowingOrb size="lg" color="magenta" className="-bottom-64 -left-64 opacity-30" pulse={false} />
 
       {/* Header */}
       <header className="border-b border-border bg-card/80 backdrop-blur-xl sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <h1 className="font-display text-xl font-bold text-glow tracking-tight">
               THE LEADERSHIP MATRIX
@@ -125,8 +125,8 @@ const GameDashboard = ({ user, sessionData, onLogout }: GameDashboardProps) => {
       </header>
 
       {/* Main content */}
-      <main className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <main className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-6 lg:py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6">
           {/* Left column - Metrics */}
           <aside className="lg:col-span-3">
             <MetricsPanel

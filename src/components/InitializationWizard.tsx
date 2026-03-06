@@ -466,7 +466,7 @@ const InitializationWizard = ({ onComplete }: InitializationWizardProps) => {
         className="fixed left-6 bottom-6 z-50"
       />
 
-      <Card variant="glass" className="w-full max-w-3xl relative z-10">
+      <Card variant="glass" className="w-full max-w-3xl xl:max-w-4xl 2xl:max-w-5xl relative z-10">
         <CardHeader className="text-center pb-2">
           <CardTitle className="text-3xl font-bold text-glow">
             SIMULATION INITIALIZATION

@@ -81,7 +81,7 @@ const FeedbackModal = ({ isOpen, onClose, feedback }: FeedbackModalProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="bg-card border-primary/30 shadow-glow sm:max-w-xl overflow-hidden">
+      <DialogContent className="bg-card border-primary/30 shadow-glow sm:max-w-xl lg:max-w-2xl overflow-hidden max-h-[90vh] overflow-y-auto">
         <div className="absolute inset-0 bg-gradient-glow opacity-30 pointer-events-none" />
         <div className="absolute inset-0 grid-pattern opacity-5 pointer-events-none" />
         
