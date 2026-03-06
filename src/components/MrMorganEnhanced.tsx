@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useMrMorgan } from '@/hooks/useAI';
 import { cn } from '@/lib/utils';
+import { markdownToHtml } from '@/lib/sanitizeHtml';
 import { getCountryInsight, getBusinessCultureTips, formatCountryContextForAI } from '@/data/countryInsights';
 
 interface GameContext {
@@ -62,16 +63,17 @@ const MrMorganEnhanced = ({ context, currentChallenge, className }: MrMorganEnha
         ...countryInsight.marketDynamics.keyIndustries.slice(0, 2),
       ];
       
+      const expertiseList = expertise.map(e => `<li>${e}</li>`).join('');
       const initialMessage: ChatMessage = {
         role: 'assistant',
-        content: `Welcome, Leader. ${greeting}.\n\nAs your strategic advisor for ${context.industry} operations in ${countryInsight.name}, I bring expertise in:\n\n${expertise.map(e => `• ${e}`).join('\n')}\n• ${countryInsight.economicFactors.foreignInvestmentClimate}\n\nHow may I assist you today?`,
+        content: `<p>Welcome, Leader. ${greeting}.</p><p>As your strategic advisor for ${context.industry} operations in ${countryInsight.name}, I bring expertise in:</p><ul>${expertiseList}<li>${countryInsight.economicFactors.foreignInvestmentClimate}</li></ul><p>How may I assist you today?</p>`,
         timestamp: new Date(),
       };
       setMessages([initialMessage]);
     } else if (messages.length === 0) {
       const initialMessage: ChatMessage = {
         role: 'assistant',
-        content: `Welcome, Leader. I'm ready to provide strategic guidance for your ${context.industry} operations in ${context.country}.\n\nHow may I assist you today?`,
+        content: `<p>Welcome, Leader. I'm ready to provide strategic guidance for your ${context.industry} operations in ${context.country}.</p><p>How may I assist you today?</p>`,
         timestamp: new Date(),
       };
       setMessages([initialMessage]);
@@ -270,7 +272,7 @@ const MrMorganEnhanced = ({ context, currentChallenge, className }: MrMorganEnha
                       {msg.role === 'assistant' ? (
                         <div 
                           className="prose prose-sm max-w-none [&>p]:mb-2 [&>ul]:ml-4 [&>ol]:ml-4 [&>h1]:text-base [&>h2]:text-sm [&>h3]:text-sm [&>h1]:font-bold [&>h2]:font-bold [&>h3]:font-semibold"
-                          dangerouslySetInnerHTML={{ __html: msg.content }} 
+                          dangerouslySetInnerHTML={{ __html: markdownToHtml(msg.content) }} 
                         />
                       ) : (
                         <p className="whitespace-pre-wrap">{msg.content}</p>
