@@ -205,9 +205,10 @@ const ChallengeCard = ({ challenge, onSubmit, isSubmitting, currentDay = 1 }: Ch
                   >
                     {String.fromCharCode(65 + index)}
                   </span>
-                  <p className="text-foreground text-sm leading-relaxed pt-1">
-                    {option.text}
-                  </p>
+                  <div 
+                    className="text-foreground text-sm leading-relaxed pt-1 [&>p]:mb-0 [&>strong]:font-bold"
+                    dangerouslySetInnerHTML={{ __html: markdownToHtml(option.text) }}
+                  />
                 </div>
               </button>
             ))}
