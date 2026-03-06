@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, Clock, TrendingUp, Loader2, Shield, Stamp, FileWarning } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { markdownToHtml } from '@/lib/sanitizeHtml';
 
 interface ChallengeOption {
   id: string;
@@ -158,10 +159,11 @@ const ChallengeCard = ({ challenge, onSubmit, isSubmitting, currentDay = 1 }: Ch
         showContent ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
       )}>
         {/* Narrative */}
-        <div className="prose prose-invert max-w-none">
-          <p className="text-muted-foreground leading-relaxed text-sm border-l-2 border-primary/30 pl-4">
-            {challenge.narrative}
-          </p>
+        <div className="prose prose-invert max-w-none border-l-2 border-primary/30 pl-4">
+          <div 
+            className="text-muted-foreground leading-relaxed text-sm [&>p]:mb-2 [&>ul]:ml-4 [&>ol]:ml-4 [&>strong]:text-foreground"
+            dangerouslySetInnerHTML={{ __html: markdownToHtml(challenge.narrative) }}
+          />
         </div>
 
         {/* Options */}

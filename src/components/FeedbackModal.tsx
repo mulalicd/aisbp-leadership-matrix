@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { TrendingUp, TrendingDown, Minus, ArrowRight, FileText, Award, AlertTriangle, BarChart3, Skull, Sparkles, DollarSign, Shield, Users } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import AnimatedCounter from './AnimatedCounter';
+import { markdownToHtml } from '@/lib/sanitizeHtml';
 import type { AnswerClassification } from '@/hooks/useGameSession';
 
 interface FeedbackModalProps {
@@ -156,7 +157,10 @@ const FeedbackModal = ({ isOpen, onClose, feedback }: FeedbackModalProps) => {
               <span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">Situation Analysis</span>
             </div>
             <div className={cn('p-4 rounded-lg border', config.bgColor, config.borderColor)}>
-              <p className="text-sm text-foreground leading-relaxed">{feedback.narrative}</p>
+              <div 
+                className="text-sm text-foreground leading-relaxed [&>p]:mb-2 [&>ul]:ml-4 [&>strong]:font-bold"
+                dangerouslySetInnerHTML={{ __html: markdownToHtml(feedback.narrative) }}
+              />
             </div>
           </div>
 
