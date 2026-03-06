@@ -8,6 +8,7 @@ import InitializationWizard from '@/components/InitializationWizard';
 import GameDashboard from '@/components/GameDashboard';
 import MrMorgan from '@/components/MrMorgan';
 import Leaderboard from '@/components/Leaderboard';
+import DemoModal from '@/components/DemoModal';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
 import { useExistingSession } from '@/hooks/useExistingSession';
