@@ -69,7 +69,12 @@ const AdminPanel = () => {
       setFormData({ email: '', password: '', displayName: '' });
     } catch (error: any) {
       console.error('Create user error:', error);
-      toast.error(error.message || 'Failed to create user.');
+      const msg = error.message || '';
+      if (msg.includes('already been registered')) {
+        toast.error('Ovaj email je već registriran u sistemu. Koristite drugi email.');
+      } else {
+        toast.error(msg || 'Failed to create user.');
+      }
     } finally {
       setIsCreating(false);
     }
