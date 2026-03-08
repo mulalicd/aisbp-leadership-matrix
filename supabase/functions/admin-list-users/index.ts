@@ -71,7 +71,23 @@ Deno.serve(async (req) => {
       });
     }
 
-    return new Response(JSON.stringify({ users: profiles }), {
+    // Fetch auth users to get ban status
+    const { data: authData, error: authError } = await adminClient.auth.admin.listUsers({ perPage: 1000 });
+    
+    const banMap = new Map<string, boolean>();
+    if (!authError && authData?.users) {
+      for (const u of authData.users) {
+        const banned = u.banned_until ? new Date(u.banned_until) > new Date() : false;
+        banMap.set(u.id, banned);
+      }
+    }
+
+    const usersWithStatus = (profiles || []).map((p: any) => ({
+      ...p,
+      is_banned: banMap.get(p.user_id) || false,
+    }));
+
+    return new Response(JSON.stringify({ users: usersWithStatus }), {
       status: 200,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
