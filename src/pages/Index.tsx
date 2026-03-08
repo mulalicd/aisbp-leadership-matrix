@@ -69,7 +69,9 @@ const Index = () => {
   }, []);
 
   useEffect(() => {
-    if (authUser && !authLoading) {
+    if (authLoading) return;
+    
+    if (authUser) {
       const newUser = {
         id: authUser.id,
         email: authUser.email || '',
@@ -81,6 +83,11 @@ const Index = () => {
         setShowAuth(false);
         setAppState('session-choice');
       }
+    } else {
+      // User signed out — reset to landing
+      setUser(null);
+      setSessionData(null);
+      setAppState('landing');
     }
   }, [authUser, authLoading]);
 
