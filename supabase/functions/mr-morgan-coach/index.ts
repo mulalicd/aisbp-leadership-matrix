@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
 const SYSTEM_PROMPT = `You are Mr. Morgan, the world-class strategic business advisor and CEO coach in "Executive Forge — The Leadership Matrix." You are the digital embodiment of the AISBP (AI Solved Business Problems) methodology — a proven framework from the book by Davor Mulalić that structures 50 real-world business challenges across 10 industries.

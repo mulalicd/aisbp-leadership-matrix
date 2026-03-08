@@ -306,7 +306,7 @@ const MrMorganEnhanced = ({ context, currentChallenge, className }: MrMorganEnha
                   placeholder="Ask Mr. Morgan for strategic advice..."
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                  onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                   className="flex-1 bg-background"
                   disabled={isThinking}
                 />
