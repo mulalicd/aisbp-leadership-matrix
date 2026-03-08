@@ -56,8 +56,21 @@ export const useAuth = () => {
   };
 
   const signOut = async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) throw error;
+    const { error } = await supabase.auth.signOut({ scope: 'global' });
+
+    if (!error) return;
+
+    const message = error.message?.toLowerCase() || '';
+    const isMissingSessionError =
+      message.includes('session_not_found') ||
+      message.includes('auth session missing') ||
+      (message.includes('session') && message.includes('not exist'));
+
+    if (!isMissingSessionError) throw error;
+
+    // Fallback: clear local session even if server no longer has this session
+    const { error: localError } = await supabase.auth.signOut({ scope: 'local' });
+    if (localError) throw localError;
   };
 
   return {

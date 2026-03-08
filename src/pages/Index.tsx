@@ -140,10 +140,16 @@ const Index = () => {
   };
 
   const handleLogout = async () => {
-    await signOut();
-    setUser(null);
-    setSessionData(null);
-    setAppState('landing');
+    try {
+      await signOut();
+    } catch (error) {
+      console.warn('Sign out fallback activated:', error);
+    } finally {
+      setUser(null);
+      setSessionData(null);
+      setShowAuth(false);
+      setAppState('landing');
+    }
   };
 
   // Session choice screen
