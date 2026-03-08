@@ -295,15 +295,27 @@ const Index = () => {
       {/* Navigation */}
       <nav className="relative z-20 container mx-auto px-4 py-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-sm bg-primary flex items-center justify-center">
-            <Zap className="w-5 h-5 text-primary-foreground" />
-          </div>
-          <div>
-            <span className="font-display font-bold text-xl tracking-tight text-foreground block leading-none">
-              EXECUTIVE FORGE
-            </span>
-            <span className="text-[10px] text-muted-foreground font-mono tracking-widest">THE LEADERSHIP MATRIX</span>
-          </div>
+          <a href="https://aisbp.ai-studio.wiki/" target="_blank" rel="noopener noreferrer" className="hidden md:block">
+            <motion.div
+              className="px-6 py-3 rounded-lg font-display text-sm font-bold text-white tracking-wide cursor-pointer select-none"
+              style={{
+                background: "linear-gradient(180deg, hsl(0 72% 48%) 0%, hsl(0 72% 38%) 100%)",
+                boxShadow: "0 2px 8px hsl(0 72% 41% / 0.4), inset 0 1px 0 hsl(0 72% 60% / 0.3)"
+              }}
+              animate={{
+                scale: [1, 1.05, 1],
+                boxShadow: [
+                  "0 2px 8px hsl(0 72% 41% / 0.4), inset 0 1px 0 hsl(0 72% 60% / 0.3)",
+                  "0 4px 20px hsl(0 72% 41% / 0.7), inset 0 1px 0 hsl(0 72% 60% / 0.3)",
+                  "0 2px 8px hsl(0 72% 41% / 0.4), inset 0 1px 0 hsl(0 72% 60% / 0.3)"
+                ]
+              }}
+              transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+              whileHover={{ scale: 1.12 }}
+            >
+              AISBP Framework™
+            </motion.div>
+          </a>
         </div>
         
         <div className="flex items-center gap-3">
