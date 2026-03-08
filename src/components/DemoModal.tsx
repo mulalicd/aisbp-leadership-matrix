@@ -163,7 +163,11 @@ const DemoModal = ({ isOpen, onClose, onStartSimulation }: DemoModalProps) => {
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-lg p-0 gap-0 bg-card border-border overflow-hidden">
+      <DialogContent className="sm:max-w-lg p-0 gap-0 bg-card border-border overflow-hidden" aria-describedby="demo-description">
+        <DialogTitle className="sr-only">Simulation Demo Walkthrough</DialogTitle>
+        <DialogDescription id="demo-description" className="sr-only">
+          A step-by-step walkthrough of the Executive Forge leadership simulation
+        </DialogDescription>
         {/* Header */}
         <div className="p-6 pb-4">
           <div className="flex items-center gap-3 mb-1">
