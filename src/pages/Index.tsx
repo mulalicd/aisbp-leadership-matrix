@@ -70,11 +70,17 @@ const Index = () => {
 
   useEffect(() => {
     if (authUser && !authLoading) {
-      setUser({
+      const newUser = {
         id: authUser.id,
         email: authUser.email || '',
-        name: authUser.user_metadata?.display_name,
-      });
+        name: authUser.user_metadata?.display_name || authUser.user_metadata?.full_name,
+      };
+      setUser(newUser);
+      // Auto-transition to session-choice if user is authenticated but still on landing
+      if (appState === 'landing') {
+        setShowAuth(false);
+        setAppState('session-choice');
+      }
     }
   }, [authUser, authLoading]);
 
