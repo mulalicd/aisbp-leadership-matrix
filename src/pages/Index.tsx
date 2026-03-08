@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Zap, Shield, TrendingUp, Users, Play, Plus, Calendar, DollarSign, Loader2, Trophy } from 'lucide-react';
+import { ArrowRight, Shield, TrendingUp, Users, Play, Plus, Calendar, DollarSign, Loader2, Trophy } from 'lucide-react';
 import MatrixBackground from '@/components/MatrixBackground';
 import GlowingOrb from '@/components/GlowingOrb';
 import AuthModal from '@/components/AuthModal';
