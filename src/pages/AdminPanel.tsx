@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from 'sonner';
-import { Loader2, UserPlus, Shield, ArrowLeft, Check, Copy, Users, RefreshCw } from 'lucide-react';
+import { Loader2, UserPlus, Shield, ArrowLeft, Check, Copy, Users, RefreshCw, Ban, ShieldCheck } from 'lucide-react';
 import MatrixBackground from '@/components/MatrixBackground';
 import aisbpLogo from '@/assets/AISBP_FRAMEWORK.png';
 
@@ -18,6 +18,7 @@ interface RegisteredUser {
   display_name: string | null;
   created_at: string;
   last_login_at: string | null;
+  is_banned: boolean;
 }
 
 const AdminPanel = () => {
@@ -26,6 +27,7 @@ const AdminPanel = () => {
   const [isAdmin, setIsAdmin] = useState(false);
   const [checkingRole, setCheckingRole] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
+  const [togglingUser, setTogglingUser] = useState<string | null>(null);
   const [createdUser, setCreatedUser] = useState<{ email: string; displayName: string } | null>(null);
   const [registeredUsers, setRegisteredUsers] = useState<RegisteredUser[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
@@ -73,6 +75,31 @@ const AdminPanel = () => {
     if (isAdmin) fetchUsers();
   }, [isAdmin]);
 
+  const handleToggleAccess = async (targetUserId: string, currentlyBanned: boolean) => {
+    const action = currentlyBanned ? 'unban' : 'ban';
+    const confirmMsg = currentlyBanned
+      ? 'Vratiti pristup ovom korisniku?'
+      : 'Jeste li sigurni da želite ukinuti pristup ovom korisniku? Neće se moći prijaviti.';
+
+    if (!confirm(confirmMsg)) return;
+
+    setTogglingUser(targetUserId);
+    try {
+      const { data, error } = await supabase.functions.invoke('admin-toggle-user', {
+        body: { targetUserId, action },
+      });
+      if (error) throw new Error(error.message);
+      if (data?.error) throw new Error(data.error);
+
+      toast.success(currentlyBanned ? 'Pristup vraćen.' : 'Pristup ukinut.');
+      fetchUsers();
+    } catch (err: any) {
+      toast.error(err.message || 'Action failed.');
+    } finally {
+      setTogglingUser(null);
+    }
+  };
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.email || !formData.password) return;
@@ -96,7 +123,7 @@ const AdminPanel = () => {
       });
       toast.success(`User ${formData.email} created successfully!`);
       setFormData({ email: '', password: '', displayName: '' });
-      fetchUsers(); // Refresh list
+      fetchUsers();
     } catch (error: any) {
       console.error('Create user error:', error);
       const msg = error.message || '';
@@ -284,23 +311,24 @@ const AdminPanel = () => {
             ) : registeredUsers.length === 0 ? (
               <p className="text-center text-muted-foreground py-4">No users found.</p>
             ) : (
-              <div className="overflow-auto max-h-[400px]">
+              <div className="overflow-auto max-h-[500px]">
                 <Table>
                   <TableHeader>
                     <TableRow>
                       <TableHead className="font-mono text-xs uppercase">Email</TableHead>
                       <TableHead className="font-mono text-xs uppercase">Display Name</TableHead>
                       <TableHead className="font-mono text-xs uppercase">Registered</TableHead>
-                      <TableHead className="font-mono text-xs uppercase">Last Login</TableHead>
+                      <TableHead className="font-mono text-xs uppercase">Status</TableHead>
+                      <TableHead className="font-mono text-xs uppercase text-right">Action</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {registeredUsers.map((u) => (
-                      <TableRow key={u.user_id}>
+                      <TableRow key={u.user_id} className={u.is_banned ? 'opacity-60' : ''}>
                         <TableCell className="font-mono text-sm">
                           <div className="flex items-center gap-1.5">
                             <span>{u.email}</span>
-                            <button onClick={() => copyToClipboard(u.email)} className="text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100">
+                            <button onClick={() => copyToClipboard(u.email)} className="text-muted-foreground hover:text-foreground">
                               <Copy className="w-3 h-3" />
                             </button>
                           </div>
@@ -309,8 +337,40 @@ const AdminPanel = () => {
                         <TableCell className="text-xs text-muted-foreground">
                           {new Date(u.created_at).toLocaleDateString()}
                         </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
-                          {u.last_login_at ? new Date(u.last_login_at).toLocaleDateString() : '—'}
+                        <TableCell>
+                          {u.is_banned ? (
+                            <span className="inline-flex items-center gap-1 text-xs font-mono px-2 py-0.5 rounded bg-destructive/15 text-destructive">
+                              <Ban className="w-3 h-3" /> BANNED
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-xs font-mono px-2 py-0.5 rounded bg-accent-green/15 text-accent-green">
+                              <ShieldCheck className="w-3 h-3" /> ACTIVE
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {u.user_id !== user?.id && (
+                            <Button
+                              variant={u.is_banned ? 'outline' : 'destructive'}
+                              size="sm"
+                              disabled={togglingUser === u.user_id}
+                              onClick={() => handleToggleAccess(u.user_id, u.is_banned)}
+                            >
+                              {togglingUser === u.user_id ? (
+                                <Loader2 className="w-3 h-3 animate-spin" />
+                              ) : u.is_banned ? (
+                                <>
+                                  <ShieldCheck className="w-3 h-3" />
+                                  Unban
+                                </>
+                              ) : (
+                                <>
+                                  <Ban className="w-3 h-3" />
+                                  Ban
+                                </>
+                              )}
+                            </Button>
+                          )}
                         </TableCell>
                       </TableRow>
                     ))}
