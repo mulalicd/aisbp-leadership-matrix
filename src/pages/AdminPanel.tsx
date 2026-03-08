@@ -6,10 +6,19 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from 'sonner';
-import { Loader2, UserPlus, Shield, ArrowLeft, Check, Copy } from 'lucide-react';
+import { Loader2, UserPlus, Shield, ArrowLeft, Check, Copy, Users, RefreshCw } from 'lucide-react';
 import MatrixBackground from '@/components/MatrixBackground';
 import aisbpLogo from '@/assets/AISBP_FRAMEWORK.png';
+
+interface RegisteredUser {
+  user_id: string;
+  email: string;
+  display_name: string | null;
+  created_at: string;
+  last_login_at: string | null;
+}
 
 const AdminPanel = () => {
   const navigate = useNavigate();
@@ -18,6 +27,8 @@ const AdminPanel = () => {
   const [checkingRole, setCheckingRole] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
   const [createdUser, setCreatedUser] = useState<{ email: string; displayName: string } | null>(null);
+  const [registeredUsers, setRegisteredUsers] = useState<RegisteredUser[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(false);
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -44,6 +55,24 @@ const AdminPanel = () => {
     if (!authLoading) checkAdmin();
   }, [user, authLoading]);
 
+  const fetchUsers = async () => {
+    setLoadingUsers(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('admin-list-users');
+      if (error) throw new Error(error.message);
+      if (data?.error) throw new Error(data.error);
+      setRegisteredUsers(data.users || []);
+    } catch (err: any) {
+      toast.error('Failed to load users: ' + (err.message || 'Unknown error'));
+    } finally {
+      setLoadingUsers(false);
+    }
+  };
+
+  useEffect(() => {
+    if (isAdmin) fetchUsers();
+  }, [isAdmin]);
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.email || !formData.password) return;
@@ -67,6 +96,7 @@ const AdminPanel = () => {
       });
       toast.success(`User ${formData.email} created successfully!`);
       setFormData({ email: '', password: '', displayName: '' });
+      fetchUsers(); // Refresh list
     } catch (error: any) {
       console.error('Create user error:', error);
       const msg = error.message || '';
@@ -115,118 +145,182 @@ const AdminPanel = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background relative flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background relative flex items-start justify-center p-4 pt-8">
       <MatrixBackground />
-      <Card className="w-full max-w-lg bg-card border-border shadow-elevated relative z-10">
-        <div className="w-full h-1 bg-primary rounded-t-lg" />
-        <CardHeader className="text-center space-y-4">
-          <div className="flex justify-center">
-            <img src={aisbpLogo} alt="AISBP Framework" className="h-10 w-auto" />
-          </div>
-          <div>
-            <CardTitle className="font-display text-2xl font-bold text-foreground">
-              ADMIN PANEL
-            </CardTitle>
-            <CardDescription className="text-muted-foreground text-sm mt-1">
-              Create operator accounts for verified users
-            </CardDescription>
-          </div>
-        </CardHeader>
+      <div className="w-full max-w-4xl space-y-6 relative z-10">
+        {/* Create User Card */}
+        <Card className="bg-card border-border shadow-elevated">
+          <div className="w-full h-1 bg-primary rounded-t-lg" />
+          <CardHeader className="text-center space-y-4">
+            <div className="flex justify-center">
+              <img src={aisbpLogo} alt="AISBP Framework" className="h-10 w-auto" />
+            </div>
+            <div>
+              <CardTitle className="font-display text-2xl font-bold text-foreground">
+                ADMIN PANEL
+              </CardTitle>
+              <CardDescription className="text-muted-foreground text-sm mt-1">
+                Create operator accounts for verified users
+              </CardDescription>
+            </div>
+          </CardHeader>
 
-        <CardContent className="space-y-6">
-          {createdUser && (
-            <div className="bg-accent-green/10 border border-accent-green/30 rounded-sm p-4 space-y-2">
-              <div className="flex items-center gap-2 text-accent-green font-medium">
-                <Check className="w-4 h-4" />
-                Account Created Successfully
-              </div>
-              <div className="text-sm text-muted-foreground space-y-1">
-                <div className="flex items-center justify-between">
-                  <span>Email: <strong className="text-foreground">{createdUser.email}</strong></span>
-                  <button onClick={() => copyToClipboard(createdUser.email)} className="text-muted-foreground hover:text-foreground">
-                    <Copy className="w-3.5 h-3.5" />
-                  </button>
+          <CardContent className="space-y-6">
+            {createdUser && (
+              <div className="bg-accent-green/10 border border-accent-green/30 rounded-sm p-4 space-y-2">
+                <div className="flex items-center gap-2 text-accent-green font-medium">
+                  <Check className="w-4 h-4" />
+                  Account Created Successfully
                 </div>
-                <p className="text-xs">Send login credentials to the user's payment email.</p>
+                <div className="text-sm text-muted-foreground space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span>Email: <strong className="text-foreground">{createdUser.email}</strong></span>
+                    <button onClick={() => copyToClipboard(createdUser.email)} className="text-muted-foreground hover:text-foreground">
+                      <Copy className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  <p className="text-xs">Send login credentials to the user's payment email.</p>
+                </div>
               </div>
+            )}
+
+            <form onSubmit={handleCreate} className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="admin-email" className="text-muted-foreground text-xs uppercase tracking-wider font-mono">
+                  User Email *
+                </Label>
+                <Input
+                  id="admin-email"
+                  type="email"
+                  variant="matrix"
+                  placeholder="user@company.com"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="admin-password" className="text-muted-foreground text-xs uppercase tracking-wider font-mono">
+                  Temporary Password *
+                </Label>
+                <Input
+                  id="admin-password"
+                  type="text"
+                  variant="matrix"
+                  placeholder="Min 8 characters"
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  required
+                  minLength={8}
+                />
+                <p className="text-xs text-muted-foreground">User can change via "Forgot Password" after first login.</p>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="admin-name" className="text-muted-foreground text-xs uppercase tracking-wider font-mono">
+                  Display Name (optional)
+                </Label>
+                <Input
+                  id="admin-name"
+                  type="text"
+                  variant="matrix"
+                  placeholder="John Doe"
+                  value={formData.displayName}
+                  onChange={(e) => setFormData({ ...formData, displayName: e.target.value })}
+                />
+              </div>
+
+              <Button
+                type="submit"
+                variant="hero"
+                size="lg"
+                className="w-full"
+                disabled={isCreating || !formData.email || !formData.password || formData.password.length < 8}
+              >
+                {isCreating ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    Creating Account...
+                  </>
+                ) : (
+                  <>
+                    <UserPlus className="w-4 h-4" />
+                    CREATE OPERATOR ACCOUNT
+                  </>
+                )}
+              </Button>
+            </form>
+
+            <div className="pt-2 border-t border-border">
+              <Button variant="outline" className="w-full" onClick={() => navigate('/')}>
+                <ArrowLeft className="w-4 h-4 mr-2" /> Back to Main
+              </Button>
             </div>
-          )}
+          </CardContent>
+        </Card>
 
-          <form onSubmit={handleCreate} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="admin-email" className="text-muted-foreground text-xs uppercase tracking-wider font-mono">
-                User Email *
-              </Label>
-              <Input
-                id="admin-email"
-                type="email"
-                variant="matrix"
-                placeholder="user@company.com"
-                value={formData.email}
-                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                required
-              />
+        {/* Registered Users Card */}
+        <Card className="bg-card border-border shadow-elevated">
+          <div className="w-full h-1 bg-primary/60 rounded-t-lg" />
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Users className="w-5 h-5 text-primary" />
+                <CardTitle className="font-display text-lg text-foreground">
+                  REGISTERED USERS ({registeredUsers.length})
+                </CardTitle>
+              </div>
+              <Button variant="ghost" size="sm" onClick={fetchUsers} disabled={loadingUsers}>
+                <RefreshCw className={`w-4 h-4 ${loadingUsers ? 'animate-spin' : ''}`} />
+              </Button>
             </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="admin-password" className="text-muted-foreground text-xs uppercase tracking-wider font-mono">
-                Temporary Password *
-              </Label>
-              <Input
-                id="admin-password"
-                type="text"
-                variant="matrix"
-                placeholder="Min 8 characters"
-                value={formData.password}
-                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                required
-                minLength={8}
-              />
-              <p className="text-xs text-muted-foreground">User can change via "Forgot Password" after first login.</p>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="admin-name" className="text-muted-foreground text-xs uppercase tracking-wider font-mono">
-                Display Name (optional)
-              </Label>
-              <Input
-                id="admin-name"
-                type="text"
-                variant="matrix"
-                placeholder="John Doe"
-                value={formData.displayName}
-                onChange={(e) => setFormData({ ...formData, displayName: e.target.value })}
-              />
-            </div>
-
-            <Button
-              type="submit"
-              variant="hero"
-              size="lg"
-              className="w-full"
-              disabled={isCreating || !formData.email || !formData.password || formData.password.length < 8}
-            >
-              {isCreating ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  Creating Account...
-                </>
-              ) : (
-                <>
-                  <UserPlus className="w-4 h-4" />
-                  CREATE OPERATOR ACCOUNT
-                </>
-              )}
-            </Button>
-          </form>
-
-          <div className="pt-2 border-t border-border">
-            <Button variant="outline" className="w-full" onClick={() => navigate('/')}>
-              <ArrowLeft className="w-4 h-4 mr-2" /> Back to Main
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+          </CardHeader>
+          <CardContent>
+            {loadingUsers && registeredUsers.length === 0 ? (
+              <div className="flex justify-center py-8">
+                <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+              </div>
+            ) : registeredUsers.length === 0 ? (
+              <p className="text-center text-muted-foreground py-4">No users found.</p>
+            ) : (
+              <div className="overflow-auto max-h-[400px]">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="font-mono text-xs uppercase">Email</TableHead>
+                      <TableHead className="font-mono text-xs uppercase">Display Name</TableHead>
+                      <TableHead className="font-mono text-xs uppercase">Registered</TableHead>
+                      <TableHead className="font-mono text-xs uppercase">Last Login</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {registeredUsers.map((u) => (
+                      <TableRow key={u.user_id}>
+                        <TableCell className="font-mono text-sm">
+                          <div className="flex items-center gap-1.5">
+                            <span>{u.email}</span>
+                            <button onClick={() => copyToClipboard(u.email)} className="text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100">
+                              <Copy className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-sm">{u.display_name || '—'}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">
+                          {new Date(u.created_at).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground">
+                          {u.last_login_at ? new Date(u.last_login_at).toLocaleDateString() : '—'}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };
