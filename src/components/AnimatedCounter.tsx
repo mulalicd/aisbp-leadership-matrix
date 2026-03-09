@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { forwardRef, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 
 interface AnimatedCounterProps {
@@ -11,7 +11,7 @@ interface AnimatedCounterProps {
   showChange?: boolean;
 }
 
-const AnimatedCounter = ({
+const AnimatedCounter = forwardRef<HTMLSpanElement, AnimatedCounterProps>(({
   value,
   duration = 1000,
   prefix = '',
@@ -19,7 +19,7 @@ const AnimatedCounter = ({
   className = '',
   formatValue,
   showChange = false,
-}: AnimatedCounterProps) => {
+}, ref) => {
   const [displayValue, setDisplayValue] = useState(value);
   const [isAnimating, setIsAnimating] = useState(false);
   const [changeDirection, setChangeDirection] = useState<'positive' | 'negative' | null>(null);
