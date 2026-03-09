@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { LogOut, User, Briefcase, MapPin, Loader2 } from 'lucide-react';
+import aisbpLogo from '@/assets/AISBP_FRAMEWORK.png';
 import MetricsPanel from './MetricsPanel';
 import TrendChart from './TrendChart';
 import ChallengeCard from './ChallengeCard';
