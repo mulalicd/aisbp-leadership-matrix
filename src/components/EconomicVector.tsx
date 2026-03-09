@@ -1,3 +1,4 @@
+import { forwardRef } from 'react';
 import { cn } from '@/lib/utils';
 import { TrendingUp, TrendingDown, Minus, Globe, Briefcase, Building2, DollarSign } from 'lucide-react';
 
@@ -12,7 +13,7 @@ interface EconomicVectorProps {
   className?: string;
 }
 
-const EconomicVector = ({
+const EconomicVector = forwardRef<HTMLDivElement, EconomicVectorProps>(({
   country,
   sector,
   difficulty,
@@ -21,7 +22,7 @@ const EconomicVector = ({
   marketVolatility = 'medium',
   economicOutlook = 'stable',
   className = '',
-}: EconomicVectorProps) => {
+}, ref) => {
   const volatilityConfig = {
     low: { color: 'text-accent-green', bg: 'bg-accent-green/10', label: 'Stable', width: '33%' },
     medium: { color: 'text-accent-amber', bg: 'bg-accent-amber/10', label: 'Moderate', width: '66%' },
@@ -39,7 +40,7 @@ const EconomicVector = ({
   const OutlookIcon = outlook.icon;
 
   return (
-    <div className={cn('space-y-4', className)}>
+    <div ref={ref} className={cn('space-y-4', className)}>
       {/* Header */}
       <div className="flex items-center gap-2">
         <div className="w-6 h-6 rounded bg-primary/20 flex items-center justify-center">
@@ -135,6 +136,8 @@ const EconomicVector = ({
       </div>
     </div>
   );
-};
+});
+
+EconomicVector.displayName = 'EconomicVector';
 
 export default EconomicVector;

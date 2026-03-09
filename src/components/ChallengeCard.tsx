@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, forwardRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { AlertTriangle, Clock, TrendingUp, Loader2, Shield, Stamp, FileWarning } from 'lucide-react';
@@ -23,7 +23,7 @@ interface ChallengeCardProps {
   currentDay?: number;
 }
 
-const ChallengeCard = ({ challenge, onSubmit, isSubmitting, currentDay = 1 }: ChallengeCardProps) => {
+const ChallengeCard = forwardRef<HTMLDivElement, ChallengeCardProps>(({ challenge, onSubmit, isSubmitting, currentDay = 1 }, ref) => {
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [hoveredOption, setHoveredOption] = useState<string | null>(null);
   const [isEntering, setIsEntering] = useState(true);
@@ -242,6 +242,8 @@ const ChallengeCard = ({ challenge, onSubmit, isSubmitting, currentDay = 1 }: Ch
       </CardContent>
     </Card>
   );
-};
+});
+
+ChallengeCard.displayName = 'ChallengeCard';
 
 export default ChallengeCard;
