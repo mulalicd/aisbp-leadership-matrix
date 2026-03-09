@@ -40,7 +40,7 @@ const EconomicVector = forwardRef<HTMLDivElement, EconomicVectorProps>(({
   const OutlookIcon = outlook.icon;
 
   return (
-    <div className={cn('space-y-4', className)}>
+    <div ref={ref} className={cn('space-y-4', className)}>
       {/* Header */}
       <div className="flex items-center gap-2">
         <div className="w-6 h-6 rounded bg-primary/20 flex items-center justify-center">
