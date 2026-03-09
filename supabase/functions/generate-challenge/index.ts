@@ -272,7 +272,16 @@ async function callAI(body: any, apiKey: string, maxRetries = 2): Promise<any> {
       headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
-    if (res.ok) return await res.json();
+    if (res.ok) {
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        console.warn(`AI response not valid JSON (attempt ${attempt}). Length: ${text.length}, first 300: ${text.substring(0, 300)}`);
+        lastError = new Error('AI returned invalid JSON');
+        continue;
+      }
+    }
     const errText = await res.text();
     if (res.status === 429) { lastError = new Error('Rate limited'); continue; }
     if (res.status === 402) throw new Error('AI credits depleted. Please add credits to continue.');
