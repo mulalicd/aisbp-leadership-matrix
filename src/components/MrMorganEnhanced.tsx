@@ -38,7 +38,7 @@ interface ChatMessage {
   timestamp: Date;
 }
 
-const MrMorganEnhanced = ({ context, currentChallenge, className }: MrMorganEnhancedProps) => {
+const MrMorganEnhanced = forwardRef<unknown, MrMorganEnhancedProps>(({ context, currentChallenge, className }, _ref) => {
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
