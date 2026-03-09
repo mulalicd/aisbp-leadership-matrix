@@ -4,7 +4,14 @@ import { X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
-const Dialog = DialogPrimitive.Root;
+type DialogProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root>;
+
+// Accept (and intentionally ignore) refs to avoid "Function components cannot be given refs" warnings
+// when third-party wrappers inject refs.
+const Dialog = React.forwardRef<unknown, DialogProps>(({ ...props }, _ref) => (
+  <DialogPrimitive.Root {...props} />
+));
+Dialog.displayName = "Dialog";
 
 const DialogTrigger = DialogPrimitive.Trigger;
 
