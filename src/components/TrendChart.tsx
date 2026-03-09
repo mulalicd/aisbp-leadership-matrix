@@ -1,3 +1,4 @@
+import { forwardRef } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { XAxis, YAxis, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
 import { TrendingUp } from 'lucide-react';
@@ -12,9 +13,9 @@ interface TrendChartProps {
   }>;
 }
 
-const TrendChart = ({ data }: TrendChartProps) => {
+const TrendChart = forwardRef<HTMLDivElement, TrendChartProps>(({ data }, ref) => {
   return (
-    <Card variant="default" className="h-full">
+    <Card ref={ref} variant="default" className="h-full">
       <CardHeader className="pb-2">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-sm bg-accent-green/10 flex items-center justify-center">
@@ -78,6 +79,8 @@ const TrendChart = ({ data }: TrendChartProps) => {
       </CardContent>
     </Card>
   );
-};
+});
+
+TrendChart.displayName = 'TrendChart';
 
 export default TrendChart;

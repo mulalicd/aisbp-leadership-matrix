@@ -123,7 +123,12 @@ export const useChallengeGenerator = () => {
           }
 
           if (data?.challenge) {
-            return data.challenge;
+            // Attach _internal data so the caller can access hidden_outcomes
+            const challenge = data.challenge;
+            if (data._internal) {
+              (challenge as any)._internal = data._internal;
+            }
+            return challenge;
           }
 
           throw new Error('No challenge data in response');

@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+/// <reference types="https://esm.sh/@supabase/functions-js/src/edge-runtime.d.ts" />runtime.d.ts" />
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -43,7 +43,7 @@ RESPONSE STYLE:
 - End with a thought-provoking strategic question or an AISBP principle
 - When discussing options, reference the risk/reward trade-off in terms of Cash, Stability, Reputation, and Risk impact
 
-IMPORTANT: You are coaching leaders to make better decisions using the proven AISBP methodology. Be supportive but challenging. Never give vague advice — always ground it in the structural framework.`;
+IMPORTANT: You are coaching leaders to make better decisions using the proven AISBP methodology. Be supportive but challenging. Never give vague advice — always ground it in the structuraDeno.l framework.`;
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -153,7 +153,14 @@ Tailor your AISBP-structured advice to this specific context. Use the country's 
       throw new Error(`AI Gateway error: ${response.status}`);
     }
 
-    const data = await response.json();
+    const responseText = await response.text();
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch (_) {
+      console.error('AI response not valid JSON. Length:', responseText.length, 'First 300:', responseText.substring(0, 300));
+      throw new Error('AI returned invalid response');
+    }
     const assistantMessage = data.choices?.[0]?.message?.content;
 
     console.log('Mr. Morgan AISBP response generated successfully');

@@ -1,3 +1,4 @@
+import { forwardRef } from 'react';
 import { Card } from '@/components/ui/card';
 import { Target, Calendar, Zap, Activity, AlertCircle, Shield, TrendingDown, DollarSign, Users } from 'lucide-react';
 import AnimatedCounter from './AnimatedCounter';
@@ -14,13 +15,13 @@ interface MetricsPanelProps {
   maxDays?: number;
 }
 
-const MetricsPanel = ({ cash, stabilityScore, reputationScore, riskLevel, day, correctStreak, wrongStreak, maxDays = 30 }: MetricsPanelProps) => {
+const MetricsPanel = forwardRef<HTMLDivElement, MetricsPanelProps>(({ cash, stabilityScore, reputationScore, riskLevel, day, correctStreak, wrongStreak, maxDays = 30 }, ref) => {
   const cashStatus = cash >= 800000 ? 'optimal' : cash >= 400000 ? 'warning' : 'critical';
   const stabilityStatus = stabilityScore >= 70 ? 'optimal' : stabilityScore >= 40 ? 'warning' : 'critical';
   const riskStatus = riskLevel <= 30 ? 'optimal' : riskLevel <= 60 ? 'warning' : 'critical';
 
   return (
-    <Card variant="gradient" className="p-4 sm:p-6 space-y-4 sm:space-y-5 relative overflow-hidden">
+    <Card ref={ref} variant="gradient" className="p-4 sm:p-6 space-y-4 sm:space-y-5 relative overflow-hidden">
       <div className="absolute inset-0 grid-pattern opacity-10 pointer-events-none" />
       
       {/* Header */}
@@ -188,8 +189,9 @@ const MetricsPanel = ({ cash, stabilityScore, reputationScore, riskLevel, day, c
       </div>
     </Card>
   );
-};
+});
 
+MetricsPanel.displayName = 'MetricsPanel';
 // Helper component
 interface MetricBlockProps {
   icon: React.ComponentType<{ className?: string }>;
