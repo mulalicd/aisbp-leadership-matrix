@@ -1,3 +1,4 @@
+import { forwardRef } from 'react';
 import { Card } from '@/components/ui/card';
 import { Target, Calendar, Zap, Activity, AlertCircle, Shield, TrendingDown, DollarSign, Users } from 'lucide-react';
 import AnimatedCounter from './AnimatedCounter';
