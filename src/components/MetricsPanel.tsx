@@ -15,7 +15,7 @@ interface MetricsPanelProps {
   maxDays?: number;
 }
 
-const MetricsPanel = ({ cash, stabilityScore, reputationScore, riskLevel, day, correctStreak, wrongStreak, maxDays = 30 }: MetricsPanelProps) => {
+const MetricsPanel = forwardRef<HTMLDivElement, MetricsPanelProps>(({ cash, stabilityScore, reputationScore, riskLevel, day, correctStreak, wrongStreak, maxDays = 30 }, ref) => {
   const cashStatus = cash >= 800000 ? 'optimal' : cash >= 400000 ? 'warning' : 'critical';
   const stabilityStatus = stabilityScore >= 70 ? 'optimal' : stabilityScore >= 40 ? 'warning' : 'critical';
   const riskStatus = riskLevel <= 30 ? 'optimal' : riskLevel <= 60 ? 'warning' : 'critical';
