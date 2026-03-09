@@ -21,7 +21,7 @@ const MetricsPanel = forwardRef<HTMLDivElement, MetricsPanelProps>(({ cash, stab
   const riskStatus = riskLevel <= 30 ? 'optimal' : riskLevel <= 60 ? 'warning' : 'critical';
 
   return (
-    <Card variant="gradient" className="p-4 sm:p-6 space-y-4 sm:space-y-5 relative overflow-hidden">
+    <Card ref={ref} variant="gradient" className="p-4 sm:p-6 space-y-4 sm:space-y-5 relative overflow-hidden">
       <div className="absolute inset-0 grid-pattern opacity-10 pointer-events-none" />
       
       {/* Header */}
