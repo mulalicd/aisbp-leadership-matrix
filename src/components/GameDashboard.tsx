@@ -88,6 +88,10 @@ const GameDashboard = ({ user, sessionData, onLogout }: GameDashboardProps) => {
       <header className="border-b border-border bg-card/80 backdrop-blur-xl sticky top-0 z-50">
         <div className="w-full max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
+            <a href="https://aisbp.ai-studio.wiki/" target="_blank" rel="noopener noreferrer">
+              <img src={aisbpLogo} alt="AISBP Framework" className="h-8 w-auto hover:opacity-80 transition-opacity" />
+            </a>
+            <div className="w-px h-6 bg-border" />
             <h1 className="font-display text-xl font-bold text-glow tracking-tight">
               THE LEADERSHIP MATRIX
             </h1>
