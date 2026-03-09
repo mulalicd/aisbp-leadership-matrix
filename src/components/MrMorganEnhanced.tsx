@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, forwardRef } from 'react';
 import mrMorganImage from '@/assets/MrMorgan.png';
 import { MessageCircle, X, Sparkles, Send, Lightbulb, Target, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
