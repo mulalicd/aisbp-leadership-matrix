@@ -14,5 +14,7 @@ export default defineConfig(({ mode }) => ({
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
+    // Force single React instance to prevent "Component is not a function" errors
+    dedupe: ["react", "react-dom", "react/jsx-runtime"],
   },
 }));
