@@ -13,7 +13,7 @@ interface TrendChartProps {
   }>;
 }
 
-const TrendChart = ({ data }: TrendChartProps) => {
+const TrendChart = forwardRef<HTMLDivElement, TrendChartProps>(({ data }, ref) => {
   return (
     <Card variant="default" className="h-full">
       <CardHeader className="pb-2">
