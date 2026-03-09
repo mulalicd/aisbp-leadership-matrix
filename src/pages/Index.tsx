@@ -392,9 +392,7 @@ const Index = () => {
               isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
             }`}
           >
-            Real-World Challenges from many Industries.
-            <br />
-            AI SOLVED BUSINESS PROBLEMS A, Manager's Workbook — Inspired
+            Real-World Challenges from many Industries. AI SOLVED BUSINESS PROBLEMS, Manager's Workbook — Inspired
           </p>
 
           {/* CTA buttons */}
