@@ -242,6 +242,8 @@ const ChallengeCard = forwardRef<HTMLDivElement, ChallengeCardProps>(({ challeng
       </CardContent>
     </Card>
   );
-};
+});
+
+ChallengeCard.displayName = 'ChallengeCard';
 
 export default ChallengeCard;

@@ -136,6 +136,8 @@ const EconomicVector = forwardRef<HTMLDivElement, EconomicVectorProps>(({
       </div>
     </div>
   );
-};
+});
+
+EconomicVector.displayName = 'EconomicVector';
 
 export default EconomicVector;

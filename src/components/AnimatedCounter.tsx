@@ -87,6 +87,8 @@ const AnimatedCounter = forwardRef<HTMLSpanElement, AnimatedCounterProps>(({
       {suffix}
     </span>
   );
-};
+});
+
+AnimatedCounter.displayName = 'AnimatedCounter';
 
 export default AnimatedCounter;
