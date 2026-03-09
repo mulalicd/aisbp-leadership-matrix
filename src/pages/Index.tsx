@@ -70,7 +70,7 @@ const Index = () => {
 
   useEffect(() => {
     if (authLoading) return;
-    
+
     if (authUser) {
       const newUser = {
         id: authUser.id,
@@ -78,11 +78,10 @@ const Index = () => {
         name: authUser.user_metadata?.display_name || authUser.user_metadata?.full_name,
       };
       setUser(newUser);
+
       // Auto-transition to session-choice if user is authenticated but still on landing
-      if (appState === 'landing') {
-        setShowAuth(false);
-        setAppState('session-choice');
-      }
+      setShowAuth(false);
+      setAppState((prev) => (prev === 'landing' ? 'session-choice' : prev));
     } else {
       // User signed out — reset to landing
       setUser(null);
