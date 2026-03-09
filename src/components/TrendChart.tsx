@@ -15,7 +15,7 @@ interface TrendChartProps {
 
 const TrendChart = forwardRef<HTMLDivElement, TrendChartProps>(({ data }, ref) => {
   return (
-    <Card variant="default" className="h-full">
+    <Card ref={ref} variant="default" className="h-full">
       <CardHeader className="pb-2">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-sm bg-accent-green/10 flex items-center justify-center">
