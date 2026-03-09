@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, forwardRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { TrendingUp, TrendingDown, Minus, ArrowRight, FileText, Award, AlertTriangle, BarChart3, Skull, Sparkles, DollarSign, Shield, Users } from 'lucide-react';
@@ -50,7 +50,7 @@ const classificationConfig: Record<AnswerClassification, {
   },
 };
 
-const FeedbackModal = ({ isOpen, onClose, feedback }: FeedbackModalProps) => {
+const FeedbackModal = forwardRef<unknown, FeedbackModalProps>(({ isOpen, onClose, feedback }, _ref) => {
   const [animationPhase, setAnimationPhase] = useState(0);
   const [showStamp, setShowStamp] = useState(false);
 
@@ -182,7 +182,9 @@ const FeedbackModal = ({ isOpen, onClose, feedback }: FeedbackModalProps) => {
       </DialogContent>
     </Dialog>
   );
-};
+});
+
+FeedbackModal.displayName = 'FeedbackModal';
 
 // Helper
 interface MetricChangeProps {

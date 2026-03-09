@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, forwardRef } from 'react';
 import mrMorganImage from '@/assets/MrMorgan.png';
 import { MessageCircle, X, Sparkles, Send, Lightbulb, Target, TrendingUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -38,7 +38,7 @@ interface ChatMessage {
   timestamp: Date;
 }
 
-const MrMorganEnhanced = ({ context, currentChallenge, className }: MrMorganEnhancedProps) => {
+const MrMorganEnhanced = forwardRef<unknown, MrMorganEnhancedProps>(({ context, currentChallenge, className }, _ref) => {
   const [showChat, setShowChat] = useState(false);
   const [chatInput, setChatInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -410,6 +410,8 @@ const MrMorganEnhanced = ({ context, currentChallenge, className }: MrMorganEnha
       </button>
     </div>
   );
-};
+});
+
+MrMorganEnhanced.displayName = 'MrMorganEnhanced';
 
 export default MrMorganEnhanced;
