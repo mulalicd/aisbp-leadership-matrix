@@ -50,7 +50,7 @@ const classificationConfig: Record<AnswerClassification, {
   },
 };
 
-const FeedbackModal = ({ isOpen, onClose, feedback }: FeedbackModalProps) => {
+const FeedbackModal = forwardRef<unknown, FeedbackModalProps>(({ isOpen, onClose, feedback }, _ref) => {
   const [animationPhase, setAnimationPhase] = useState(0);
   const [showStamp, setShowStamp] = useState(false);
 
