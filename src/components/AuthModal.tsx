@@ -301,7 +301,7 @@ const AuthModal = ({ isOpen, onClose, onSuccess }: AuthModalProps) => {
                 <p className="text-center text-xs text-muted-foreground pt-2">
                   Access credentials are provided after verified payment.
                   <br />
-                  Contact your administrator for access.
+                  Contact <a href="mailto:mulalic.davor@outlook.com" className="text-primary hover:underline">mulalic.davor@outlook.com</a> for access.
                 </p>
               </form>
             </>
