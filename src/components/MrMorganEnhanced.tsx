@@ -410,6 +410,8 @@ const MrMorganEnhanced = forwardRef<unknown, MrMorganEnhancedProps>(({ context, 
       </button>
     </div>
   );
-};
+});
+
+MrMorganEnhanced.displayName = 'MrMorganEnhanced';
 
 export default MrMorganEnhanced;

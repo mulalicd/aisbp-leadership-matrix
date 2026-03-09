@@ -182,7 +182,9 @@ const FeedbackModal = forwardRef<unknown, FeedbackModalProps>(({ isOpen, onClose
       </DialogContent>
     </Dialog>
   );
-};
+});
+
+FeedbackModal.displayName = 'FeedbackModal';
 
 // Helper
 interface MetricChangeProps {
