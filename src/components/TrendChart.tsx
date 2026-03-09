@@ -79,6 +79,8 @@ const TrendChart = forwardRef<HTMLDivElement, TrendChartProps>(({ data }, ref) =
       </CardContent>
     </Card>
   );
-};
+});
+
+TrendChart.displayName = 'TrendChart';
 
 export default TrendChart;

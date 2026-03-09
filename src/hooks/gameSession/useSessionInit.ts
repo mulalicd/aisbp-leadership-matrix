@@ -62,7 +62,8 @@ export const useSessionInit = (
         .maybeSingle();
 
       if (existing && !fetchErr) {
-        setGameState({
+        setGameState(prev => ({
+          ...prev,
           sessionId:       existing.id,
           currentDay:      existing.current_day,
           cash:            Number(existing.financial_value),
@@ -72,9 +73,7 @@ export const useSessionInit = (
           correctStreak:   existing.correct_streak,
           wrongStreak:     existing.wrong_streak,
           gameStatus:      'ACTIVE',
-          totalDecisions:  0,
-          optimalDecisions: 0,
-          peakCash:        Number(existing.financial_value),
+          peakCash:        Math.max(prev.peakCash, Number(existing.financial_value)),
           trendData: [{
             day:        existing.current_day,
             cash:       Number(existing.financial_value),
@@ -82,7 +81,7 @@ export const useSessionInit = (
             reputation: existing.reputation_score,
             risk:       existing.risk_level,
           }],
-        });
+        }));
         await onSessionReadyRef.current(existing.id, existing.current_day);
         return;
       }

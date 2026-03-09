@@ -189,8 +189,9 @@ const MetricsPanel = forwardRef<HTMLDivElement, MetricsPanelProps>(({ cash, stab
       </div>
     </Card>
   );
-};
+});
 
+MetricsPanel.displayName = 'MetricsPanel';
 // Helper component
 interface MetricBlockProps {
   icon: React.ComponentType<{ className?: string }>;

@@ -121,7 +121,7 @@ export const useDecisionSubmit = (
           challenge_id:         currentChallenge.id,
           chosen_option_id:     optionId,
           db_change:            scoring.stability,
-          fv_change_percent:    (scoring.cash / gameState.cash) * 100,
+          fv_change_percent:    gameState.cash !== 0 ? (scoring.cash / gameState.cash) * 100 : 0,
           is_optimal:           classification === 'TOP_CORRECT',
           feedback_narrative:   outcome.functional_consequence,
           answer_classification: classification,

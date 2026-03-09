@@ -153,7 +153,14 @@ Tailor your AISBP-structured advice to this specific context. Use the country's 
       throw new Error(`AI Gateway error: ${response.status}`);
     }
 
-    const data = await response.json();
+    const responseText = await response.text();
+    let data;
+    try {
+      data = JSON.parse(responseText);
+    } catch (_) {
+      console.error('AI response not valid JSON. Length:', responseText.length, 'First 300:', responseText.substring(0, 300));
+      throw new Error('AI returned invalid response');
+    }
     const assistantMessage = data.choices?.[0]?.message?.content;
 
     console.log('Mr. Morgan AISBP response generated successfully');
