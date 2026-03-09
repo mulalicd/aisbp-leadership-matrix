@@ -73,6 +73,7 @@ const AnimatedCounter = forwardRef<HTMLSpanElement, AnimatedCounterProps>(({
 
   return (
     <span
+      ref={ref}
       className={cn(
         'font-mono tabular-nums transition-colors duration-300',
         isAnimating && 'animate-counter-tick',
