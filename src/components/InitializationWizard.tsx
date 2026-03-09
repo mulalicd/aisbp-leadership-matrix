@@ -1,6 +1,5 @@
 import { useState, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
-import aisbpLogo from '@/assets/AISBP_FRAMEWORK.png';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -469,11 +468,6 @@ const InitializationWizard = ({ onComplete }: InitializationWizardProps) => {
 
       <Card variant="glass" className="w-full max-w-3xl xl:max-w-4xl 2xl:max-w-5xl relative z-10">
         <CardHeader className="text-center pb-2">
-          <div className="flex justify-center mb-3">
-            <a href="https://aisbp.ai-studio.wiki/" target="_blank" rel="noopener noreferrer">
-              <img src={aisbpLogo} alt="AISBP Framework" className="h-10 w-auto hover:opacity-80 transition-opacity" />
-            </a>
-          </div>
           <CardTitle className="text-3xl font-bold text-glow">
             SIMULATION INITIALIZATION
           </CardTitle>
