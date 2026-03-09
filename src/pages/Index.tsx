@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Shield, TrendingUp, Users, Play, Plus, Calendar, DollarSign, Loader2, Trophy } from 'lucide-react';
+import aisbpLogo from '@/assets/AISBP_FRAMEWORK.png';
 import MatrixBackground from '@/components/MatrixBackground';
 import GlowingOrb from '@/components/GlowingOrb';
 import AuthModal from '@/components/AuthModal';
@@ -315,25 +316,14 @@ const Index = () => {
       <nav className="relative z-20 container mx-auto px-4 py-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <a href="https://aisbp.ai-studio.wiki/" target="_blank" rel="noopener noreferrer" className="hidden md:block">
-            <motion.div
-              className="px-6 py-3 rounded-lg font-display text-sm font-bold text-white tracking-wide cursor-pointer select-none"
-              style={{
-                background: "linear-gradient(180deg, hsl(0 72% 48%) 0%, hsl(0 72% 38%) 100%)",
-                boxShadow: "0 2px 8px hsl(0 72% 41% / 0.4), inset 0 1px 0 hsl(0 72% 60% / 0.3)"
-              }}
-              animate={{
-                scale: [1, 1.05, 1],
-                boxShadow: [
-                  "0 2px 8px hsl(0 72% 41% / 0.4), inset 0 1px 0 hsl(0 72% 60% / 0.3)",
-                  "0 4px 20px hsl(0 72% 41% / 0.7), inset 0 1px 0 hsl(0 72% 60% / 0.3)",
-                  "0 2px 8px hsl(0 72% 41% / 0.4), inset 0 1px 0 hsl(0 72% 60% / 0.3)"
-                ]
-              }}
+            <motion.img
+              src={aisbpLogo}
+              alt="AISBP Framework"
+              className="h-10 w-auto cursor-pointer select-none"
+              animate={{ scale: [1, 1.04, 1] }}
               transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
-              whileHover={{ scale: 1.12 }}
-            >
-              AISBP Framework™
-            </motion.div>
+              whileHover={{ scale: 1.1 }}
+            />
           </a>
         </div>
         
