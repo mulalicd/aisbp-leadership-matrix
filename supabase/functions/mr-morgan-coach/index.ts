@@ -1,4 +1,4 @@
-/// <reference types="https://esm.sh/@supabase/functions-js/src/edge-runtime.d.ts" />runtime.d.ts" />
+/// <reference types="https://esm.sh/@supabase/functions-js/src/edge-runtime.d.ts" />
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -43,7 +43,7 @@ RESPONSE STYLE:
 - End with a thought-provoking strategic question or an AISBP principle
 - When discussing options, reference the risk/reward trade-off in terms of Cash, Stability, Reputation, and Risk impact
 
-IMPORTANT: You are coaching leaders to make better decisions using the proven AISBP methodology. Be supportive but challenging. Never give vague advice — always ground it in the structuraDeno.l framework.`;
+IMPORTANT: You are coaching leaders to make better decisions using the proven AISBP methodology. Be supportive but challenging. Never give vague advice — always ground it in the structural framework.`;
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -100,6 +100,9 @@ serve(async (req) => {
 - Current Day: ${context.currentDay || 1} of 30
 - Cash (Liquidity): $${context.financialValue?.toLocaleString() || 'Not specified'}
 - Stability Score: ${context.dailyPoints || 'Not specified'}/100
+- Performance: ${context.performance || 'Not specified'}
+${context.countryContext ? `- Country Intelligence: ${context.countryContext}` : ''}
+${context.cultureTips ? `- Cultural Business Norms: ${context.cultureTips}` : ''}
 
 Tailor your AISBP-structured advice to this specific context. Use the country's REAL regulatory agencies, local currency, cultural business norms, and industry-specific dynamics. Consider the player's current financial position when evaluating risk tolerance.`;
     }

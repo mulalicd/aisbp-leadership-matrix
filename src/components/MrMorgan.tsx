@@ -241,7 +241,7 @@ const MrMorgan = forwardRef<HTMLDivElement, MrMorganProps>(({
                     placeholder="Ask Mr. Morgan..."
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                    onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                     className="flex-1"
                   />
                   <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-primary">

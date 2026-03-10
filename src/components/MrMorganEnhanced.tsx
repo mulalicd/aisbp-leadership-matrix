@@ -137,15 +137,19 @@ const MrMorganEnhanced = forwardRef<unknown, MrMorganEnhancedProps>(({ context, 
     setChatInput('');
 
     try {
-      // Include rich country context for AI by enriching the question
+      // Build enriched context object (not the question itself) to keep chat history clean
       const countryContextInfo = formatCountryContextForAI(countryCode);
       const performance = context.dailyPoints && context.dailyPoints > 70 ? 'Strong' : 
                          context.dailyPoints && context.dailyPoints > 40 ? 'Moderate' : 'Needs Improvement';
       
-      // Enrich the question with country context for better AI responses
-      const enrichedQuestion = `[Country Context: ${countryContextInfo}] [Culture Tips: ${cultureTips.join('; ')}] [Performance: ${performance}] User Question: ${chatInput}`;
+      const enrichedContext = {
+        ...context,
+        performance,
+        countryContext: countryContextInfo,
+        cultureTips: cultureTips.join('; '),
+      };
       
-      const response = await askMrMorgan(enrichedQuestion, context);
+      const response = await askMrMorgan(chatInput, enrichedContext);
 
       const assistantMessage: ChatMessage = {
         role: 'assistant',

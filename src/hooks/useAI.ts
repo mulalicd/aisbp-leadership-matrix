@@ -33,7 +33,7 @@ export const useMrMorgan = () => {
   const [isThinking, setIsThinking] = useState(false);
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
 
-  const askMrMorgan = async (message: string, context?: GameContext): Promise<string> => {
+  const askMrMorgan = async (message: string, context?: GameContext & { countryContext?: string; cultureTips?: string; performance?: string }): Promise<string> => {
     setIsThinking(true);
     
     const userMessage: ChatMessage = { role: 'user', content: message };
