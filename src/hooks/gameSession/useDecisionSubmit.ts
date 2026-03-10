@@ -61,7 +61,7 @@ export const useDecisionSubmit = (
       const scoring        = SCORING[classification] || SCORING.WRONG;
 
       let newCash       = gameState.cash            + scoring.cash;
-      let newStability  = Math.max(0, Math.min(200, gameState.stabilityScore  + scoring.stability));
+      let newStability  = Math.max(0, Math.min(100, gameState.stabilityScore  + scoring.stability));
       let newReputation = Math.max(0, Math.min(100, gameState.reputationScore + scoring.reputation));
       let newRisk       = Math.max(0, Math.min(100, gameState.riskLevel       + scoring.risk));
 

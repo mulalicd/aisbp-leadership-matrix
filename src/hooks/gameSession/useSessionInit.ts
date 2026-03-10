@@ -62,6 +62,18 @@ export const useSessionInit = (
         .maybeSingle();
 
       if (existing && !fetchErr) {
+        // Recover decision counts from the decisions table
+        const { count: totalDec } = await supabase
+          .from('decisions')
+          .select('*', { count: 'exact', head: true })
+          .eq('session_id', existing.id);
+
+        const { count: optimalDec } = await supabase
+          .from('decisions')
+          .select('*', { count: 'exact', head: true })
+          .eq('session_id', existing.id)
+          .eq('is_optimal', true);
+
         setGameState(prev => ({
           ...prev,
           sessionId:       existing.id,
@@ -73,6 +85,8 @@ export const useSessionInit = (
           correctStreak:   existing.correct_streak,
           wrongStreak:     existing.wrong_streak,
           gameStatus:      'ACTIVE',
+          totalDecisions:  totalDec ?? 0,
+          optimalDecisions: optimalDec ?? 0,
           peakCash:        Math.max(prev.peakCash, Number(existing.financial_value)),
           trendData: [{
             day:        existing.current_day,

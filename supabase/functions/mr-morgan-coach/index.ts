@@ -43,7 +43,7 @@ RESPONSE STYLE:
 - End with a thought-provoking strategic question or an AISBP principle
 - When discussing options, reference the risk/reward trade-off in terms of Cash, Stability, Reputation, and Risk impact
 
-IMPORTANT: You are coaching leaders to make better decisions using the proven AISBP methodology. Be supportive but challenging. Never give vague advice — always ground it in the structuraDeno.l framework.`;
+IMPORTANT: You are coaching leaders to make better decisions using the proven AISBP methodology. Be supportive but challenging. Never give vague advice — always ground it in the structural framework.`;
 
 serve(async (req) => {
   if (req.method === 'OPTIONS') {
