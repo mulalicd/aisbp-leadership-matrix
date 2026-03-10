@@ -100,6 +100,9 @@ serve(async (req) => {
 - Current Day: ${context.currentDay || 1} of 30
 - Cash (Liquidity): $${context.financialValue?.toLocaleString() || 'Not specified'}
 - Stability Score: ${context.dailyPoints || 'Not specified'}/100
+- Performance: ${context.performance || 'Not specified'}
+${context.countryContext ? `- Country Intelligence: ${context.countryContext}` : ''}
+${context.cultureTips ? `- Cultural Business Norms: ${context.cultureTips}` : ''}
 
 Tailor your AISBP-structured advice to this specific context. Use the country's REAL regulatory agencies, local currency, cultural business norms, and industry-specific dynamics. Consider the player's current financial position when evaluating risk tolerance.`;
     }
