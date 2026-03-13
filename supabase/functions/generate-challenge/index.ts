@@ -571,7 +571,7 @@ Deno.serve(async (req) => {
       tool_choice: { type: 'function', function: { name: 'create_challenge' } },
       temperature: 0.85,
       max_tokens: 5000,
-    }, LOVABLE_API_KEY);
+    }, '');
 
     let challenge: any;
     try {
