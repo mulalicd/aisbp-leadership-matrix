@@ -542,9 +542,11 @@ Deno.serve(async (req) => {
     }
 
     const { context, currentDay } = requestBody;
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
 
-    if (!LOVABLE_API_KEY) {
+    // Gemini keys or Lovable API key must be configured
+    const hasGeminiKeys = !!Deno.env.get('GEMINI_KEYS');
+    const hasLovableKey = !!Deno.env.get('LOVABLE_API_KEY');
+    if (!hasGeminiKeys && !hasLovableKey) {
       return new Response(JSON.stringify({ error: 'AI service not configured', code: 'CONFIG_ERROR' }), {
         status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
