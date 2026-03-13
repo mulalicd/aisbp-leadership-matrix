@@ -1,5 +1,7 @@
 /// <reference types="https://esm.sh/@supabase/functions-js/src/edge-runtime.d.ts" />
 
+import { callGemini } from '../_shared/gemini-rotator.ts';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
@@ -66,10 +68,11 @@ serve(async (req) => {
     }
 
     const { messages, context } = requestBody;
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    
-    if (!LOVABLE_API_KEY) {
-      console.error('LOVABLE_API_KEY is not configured');
+    // Gemini keys or Lovable API key must be configured
+    const hasGeminiKeys = !!Deno.env.get('GEMINI_KEYS');
+    const hasLovableKey = !!Deno.env.get('LOVABLE_API_KEY');
+    if (!hasGeminiKeys && !hasLovableKey) {
+      console.error('No AI keys configured (GEMINI_KEYS or LOVABLE_API_KEY)');
       return new Response(JSON.stringify({ 
         error: 'AI service not configured',
         code: 'CONFIG_ERROR'
@@ -112,58 +115,18 @@ Tailor your AISBP-structured advice to this specific context. Use the country's 
       hasContext: !!context 
     });
 
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
-        messages: [
-          { role: 'system', content: enhancedSystemPrompt },
-          ...messages,
-        ],
+    const data = await callGemini(
+      [
+        { role: 'system', content: enhancedSystemPrompt },
+        ...messages,
+      ],
+      {
         temperature: 0.7,
         max_tokens: 1500,
-      }),
-    });
+        model: 'google/gemini-2.5-flash',
+      },
+    );
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('AI Gateway error:', response.status, errorText);
-      
-      if (response.status === 429) {
-        return new Response(JSON.stringify({ 
-          error: 'Mr. Morgan is taking a brief moment to reflect. Please try again shortly.',
-          code: 'RATE_LIMITED'
-        }), {
-          status: 429,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
-      
-      if (response.status === 402) {
-        return new Response(JSON.stringify({ 
-          error: 'AI coaching credits depleted. Please add credits to continue.',
-          code: 'PAYMENT_REQUIRED'
-        }), {
-          status: 402,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
-
-      throw new Error(`AI Gateway error: ${response.status}`);
-    }
-
-    const responseText = await response.text();
-    let data;
-    try {
-      data = JSON.parse(responseText);
-    } catch (_) {
-      console.error('AI response not valid JSON. Length:', responseText.length, 'First 300:', responseText.substring(0, 300));
-      throw new Error('AI returned invalid response');
-    }
     const assistantMessage = data.choices?.[0]?.message?.content;
 
     console.log('Mr. Morgan AISBP response generated successfully');
