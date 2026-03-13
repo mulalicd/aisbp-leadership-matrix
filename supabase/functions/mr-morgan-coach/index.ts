@@ -115,22 +115,17 @@ Tailor your AISBP-structured advice to this specific context. Use the country's 
       hasContext: !!context 
     });
 
-    const response = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${LOVABLE_API_KEY}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: 'google/gemini-2.5-flash',
-        messages: [
-          { role: 'system', content: enhancedSystemPrompt },
-          ...messages,
-        ],
+    const data = await callGemini(
+      [
+        { role: 'system', content: enhancedSystemPrompt },
+        ...messages,
+      ],
+      {
         temperature: 0.7,
         max_tokens: 1500,
-      }),
-    });
+        model: 'google/gemini-2.5-flash',
+      },
+    );
 
     if (!response.ok) {
       const errorText = await response.text();
