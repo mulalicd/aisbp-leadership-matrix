@@ -66,10 +66,11 @@ serve(async (req) => {
     }
 
     const { messages, context } = requestBody;
-    const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
-    
-    if (!LOVABLE_API_KEY) {
-      console.error('LOVABLE_API_KEY is not configured');
+    // Gemini keys or Lovable API key must be configured
+    const hasGeminiKeys = !!Deno.env.get('GEMINI_KEYS');
+    const hasLovableKey = !!Deno.env.get('LOVABLE_API_KEY');
+    if (!hasGeminiKeys && !hasLovableKey) {
+      console.error('No AI keys configured (GEMINI_KEYS or LOVABLE_API_KEY)');
       return new Response(JSON.stringify({ 
         error: 'AI service not configured',
         code: 'CONFIG_ERROR'

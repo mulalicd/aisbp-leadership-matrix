@@ -587,7 +587,7 @@ Deno.serve(async (req) => {
         ],
         temperature: 0.7,
         max_tokens: 5000,
-      }, LOVABLE_API_KEY);
+      }, '');
 
       const fallbackContent = fallbackData.choices?.[0]?.message?.content;
       if (!fallbackContent) throw new Error('Empty fallback response');
