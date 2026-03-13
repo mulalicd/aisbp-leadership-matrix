@@ -257,9 +257,14 @@ function extractJSON(content: string): any {
 }
 
 // ---------------------------------------------------------------------------
-// AI gateway call with retry
+// Gemini Rotator import
 // ---------------------------------------------------------------------------
-async function callAI(body: any, apiKey: string, maxRetries = 2): Promise<any> {
+import { callGemini } from '../_shared/gemini-rotator.ts';
+
+// ---------------------------------------------------------------------------
+// AI call wrapper (uses Gemini rotator with retry)
+// ---------------------------------------------------------------------------
+async function callAI(body: any, _apiKey: string, maxRetries = 1): Promise<any> {
   let lastError: Error | null = null;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     if (attempt > 0) {
@@ -267,27 +272,21 @@ async function callAI(body: any, apiKey: string, maxRetries = 2): Promise<any> {
       console.log(`AI retry ${attempt}, waiting ${delay}ms`);
       await new Promise(r => setTimeout(r, delay));
     }
-    const res = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    if (res.ok) {
-      const text = await res.text();
-      try {
-        return JSON.parse(text);
-      } catch (_) {
-        console.warn(`AI response not valid JSON (attempt ${attempt}). Length: ${text.length}, first 300: ${text.substring(0, 300)}`);
-        lastError = new Error('AI returned invalid JSON');
-        continue;
-      }
+    try {
+      return await callGemini(body.messages, {
+        tools: body.tools,
+        tool_choice: body.tool_choice,
+        temperature: body.temperature,
+        max_tokens: body.max_tokens,
+        model: body.model,
+      });
+    } catch (err: any) {
+      lastError = err;
+      if (err.message?.includes('Rate limited')) continue;
+      throw err;
     }
-    const errText = await res.text();
-    if (res.status === 429) { lastError = new Error('Rate limited'); continue; }
-    if (res.status === 402) throw new Error('AI credits depleted. Please add credits to continue.');
-    throw new Error(`AI Gateway error: ${res.status} - ${errText}`);
   }
-  throw lastError || new Error('AI Gateway failed after retries');
+  throw lastError || new Error('AI call failed after retries');
 }
 
 // ---------------------------------------------------------------------------
