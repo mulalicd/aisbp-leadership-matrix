@@ -127,41 +127,6 @@ Tailor your AISBP-structured advice to this specific context. Use the country's 
       },
     );
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error('AI Gateway error:', response.status, errorText);
-      
-      if (response.status === 429) {
-        return new Response(JSON.stringify({ 
-          error: 'Mr. Morgan is taking a brief moment to reflect. Please try again shortly.',
-          code: 'RATE_LIMITED'
-        }), {
-          status: 429,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
-      
-      if (response.status === 402) {
-        return new Response(JSON.stringify({ 
-          error: 'AI coaching credits depleted. Please add credits to continue.',
-          code: 'PAYMENT_REQUIRED'
-        }), {
-          status: 402,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-        });
-      }
-
-      throw new Error(`AI Gateway error: ${response.status}`);
-    }
-
-    const responseText = await response.text();
-    let data;
-    try {
-      data = JSON.parse(responseText);
-    } catch (_) {
-      console.error('AI response not valid JSON. Length:', responseText.length, 'First 300:', responseText.substring(0, 300));
-      throw new Error('AI returned invalid response');
-    }
     const assistantMessage = data.choices?.[0]?.message?.content;
 
     console.log('Mr. Morgan AISBP response generated successfully');
