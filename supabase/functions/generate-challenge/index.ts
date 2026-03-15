@@ -599,7 +599,41 @@ Deno.serve(async (req) => {
         model: 'google/gemini-2.5-flash',
         messages: [
           { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: userPrompt + '\n\nIMPORTANT: Return ONLY raw JSON. Keys: title, narrative, urgency, options (array of 5 with id/text/strategy_reference), hidden_outcomes (array of 5 with option_id/answer_classification/functional_consequence), optimal_rationale. No markdown.' },
+          { role: 'user', content: userPrompt + `
+
+CRITICAL INSTRUCTION: You MUST return ONLY a valid JSON object. No markdown, no backticks, no explanation.
+
+The JSON must follow this EXACT structure with ALL 5 options (A through E):
+{
+  "title": "URGENT BOARD MEMO: [specific crisis title referencing real company/regulation]",
+  "narrative": "[3-5 paragraphs in 2nd person, visceral operational detail, specific financial figures in local currency, named stakeholders, time pressure by 8AM tomorrow, chaos tax quantified]",
+  "urgency": "HIGH",
+  "options": [
+    {"id": "A", "text": "[2-4 sentences with clear benefits AND real risks]", "strategy_reference": "[real CEO/company/case study]"},
+    {"id": "B", "text": "[2-4 sentences with clear benefits AND real risks]", "strategy_reference": "[real CEO/company/case study]"},
+    {"id": "C", "text": "[2-4 sentences with clear benefits AND real risks]", "strategy_reference": "[real CEO/company/case study]"},
+    {"id": "D", "text": "[2-4 sentences with clear benefits AND real risks]", "strategy_reference": "[real CEO/company/case study]"},
+    {"id": "E", "text": "[2-4 sentences with clear benefits AND real risks]", "strategy_reference": "[real CEO/company/case study]"}
+  ],
+  "hidden_outcomes": [
+    {"option_id": "A", "answer_classification": "WRONG", "functional_consequence": "[cascading 30-90 day consequences]"},
+    {"option_id": "B", "answer_classification": "TOP_CORRECT", "functional_consequence": "[cascading 30-90 day consequences]"},
+    {"option_id": "C", "answer_classification": "PARTIALLY_CORRECT", "functional_consequence": "[cascading 30-90 day consequences]"},
+    {"option_id": "D", "answer_classification": "CORRECT", "functional_consequence": "[cascading 30-90 day consequences]"},
+    {"option_id": "E", "answer_classification": "WRONG", "functional_consequence": "[cascading 30-90 day consequences]"}
+  ],
+  "optimal_rationale": "[3-5 sentences explaining why TOP_CORRECT demonstrates superior strategic thinking]"
+}
+
+AISBP QUALITY REQUIREMENTS:
+- narrative MUST include: specific financial figures in local currency, named stakeholders (CFO, board, regulator), time pressure, chaos tax (annual cost of inaction)
+- narrative MUST include a triggering event that landed THIS MORNING (regulatory letter, competitor announcement, key resignation)
+- narrative MUST include "stated vs. REAL reason" political dynamic
+- options MUST all be plausible — no straw men
+- Use REAL local laws, regulatory agencies, cultural norms for the specified country
+- TOP_CORRECT classification: randomize which letter gets it (not always B)
+
+Return ONLY the JSON object now.` },
         ],
         temperature: 0.7,
         max_tokens: 5000,
