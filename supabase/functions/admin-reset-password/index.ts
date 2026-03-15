@@ -133,7 +133,7 @@ Deno.serve(async (req) => {
 </html>`;
 
       const payload = {
-        sender: { name: "The Leadership Matrix", email: "mulalic.davor@outlook.com" },
+        sender: { name: "The Leadership Matrix", email: "noreply@ai-studio.wiki" },
         to: [{ email }],
         subject: "Reset your Leadership Matrix password",
         htmlContent: htmlBody,
