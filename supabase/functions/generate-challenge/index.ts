@@ -259,9 +259,8 @@ function extractJSON(content: string): any {
 }
 
 // ---------------------------------------------------------------------------
-// Gemini Rotator import
+// AI call wrapper (uses Gemini rotator with retry)
 // ---------------------------------------------------------------------------
-import { callGemini } from '../_shared/gemini-rotator.ts';
 
 // ---------------------------------------------------------------------------
 // AI call wrapper (uses Gemini rotator with retry)
