@@ -1,9 +1,10 @@
 /**
  * Gemini API Key Rotator — Round-robin rotation across multiple free Gemini API keys
- * with automatic 429 handling and Lovable AI Gateway fallback.
+ * with automatic 429 handling. Keys are NEVER exhausted — the system waits for
+ * cooldowns to expire and retries automatically.
  */
 
-const GEMINI_MODEL = 'gemini-2.0-flash';
+const GEMINI_MODEL = 'gemini-2.5-flash';
 const GEMINI_ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}`;
 
 // Global round-robin counter (per isolate)
