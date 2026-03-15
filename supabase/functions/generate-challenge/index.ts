@@ -175,7 +175,6 @@ const CHALLENGE_TOOL = {
               strategy_reference: { type: 'string', description: 'Reference to a REAL CEO, company, or strategic framework.' },
             },
             required: ['id', 'text', 'strategy_reference'],
-            additionalProperties: false,
           },
           minItems: 5,
           maxItems: 5,
@@ -191,7 +190,6 @@ const CHALLENGE_TOOL = {
               functional_consequence: { type: 'string', description: 'What happens in the next 30-90 days. 2-3 sentences with cascading effects.' },
             },
             required: ['option_id', 'answer_classification', 'functional_consequence'],
-            additionalProperties: false,
           },
           minItems: 5,
           maxItems: 5,
@@ -202,7 +200,6 @@ const CHALLENGE_TOOL = {
         },
       },
       required: ['title', 'narrative', 'urgency', 'options', 'hidden_outcomes', 'optimal_rationale'],
-      additionalProperties: false,
     },
   },
 };
