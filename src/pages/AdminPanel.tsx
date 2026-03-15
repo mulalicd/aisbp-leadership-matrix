@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from 'sonner';
-import { Loader2, UserPlus, Shield, ArrowLeft, Check, Copy, Users, RefreshCw, Ban, ShieldCheck } from 'lucide-react';
+import { Loader2, UserPlus, Shield, ArrowLeft, Check, Copy, Users, RefreshCw, Ban, ShieldCheck, KeyRound } from 'lucide-react';
 import MatrixBackground from '@/components/MatrixBackground';
 import aisbpLogo from '@/assets/AISBP_FRAMEWORK.png';
 
@@ -28,6 +28,7 @@ const AdminPanel = () => {
   const [checkingRole, setCheckingRole] = useState(true);
   const [isCreating, setIsCreating] = useState(false);
   const [togglingUser, setTogglingUser] = useState<string | null>(null);
+  const [resettingUser, setResettingUser] = useState<string | null>(null);
   const [createdUser, setCreatedUser] = useState<{ email: string; displayName: string } | null>(null);
   const [registeredUsers, setRegisteredUsers] = useState<RegisteredUser[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
@@ -97,6 +98,24 @@ const AdminPanel = () => {
       toast.error(err.message || 'Action failed.');
     } finally {
       setTogglingUser(null);
+    }
+  };
+
+
+  const handleResetPassword = async (email: string, userId: string) => {
+    if (!confirm(`Send password reset email to ${email}?`)) return;
+    setResettingUser(userId);
+    try {
+      const { data, error } = await supabase.functions.invoke('admin-reset-password', {
+        body: { action: 'reset-password', email },
+      });
+      if (error) throw new Error(error.message);
+      if (data?.error) throw new Error(data.error);
+      toast.success(`Reset email sent to ${email}`);
+    } catch (err: any) {
+      toast.error(err.message || 'Failed to send reset email.');
+    } finally {
+      setResettingUser(null);
     }
   };
 
@@ -349,28 +368,43 @@ const AdminPanel = () => {
                           )}
                         </TableCell>
                         <TableCell className="text-right">
-                          {u.user_id !== user?.id && (
+                          <div className="flex items-center justify-end gap-1.5">
                             <Button
-                              variant={u.is_banned ? 'outline' : 'destructive'}
+                              variant="outline"
                               size="sm"
-                              disabled={togglingUser === u.user_id}
-                              onClick={() => handleToggleAccess(u.user_id, u.is_banned)}
+                              disabled={resettingUser === u.user_id}
+                              onClick={() => handleResetPassword(u.email, u.user_id)}
+                              title="Send reset password email"
                             >
-                              {togglingUser === u.user_id ? (
+                              {resettingUser === u.user_id ? (
                                 <Loader2 className="w-3 h-3 animate-spin" />
-                              ) : u.is_banned ? (
-                                <>
-                                  <ShieldCheck className="w-3 h-3" />
-                                  Unban
-                                </>
                               ) : (
-                                <>
-                                  <Ban className="w-3 h-3" />
-                                  Ban
-                                </>
+                                <KeyRound className="w-3 h-3" />
                               )}
                             </Button>
-                          )}
+                            {u.user_id !== user?.id && (
+                              <Button
+                                variant={u.is_banned ? 'outline' : 'destructive'}
+                                size="sm"
+                                disabled={togglingUser === u.user_id}
+                                onClick={() => handleToggleAccess(u.user_id, u.is_banned)}
+                              >
+                                {togglingUser === u.user_id ? (
+                                  <Loader2 className="w-3 h-3 animate-spin" />
+                                ) : u.is_banned ? (
+                                  <>
+                                    <ShieldCheck className="w-3 h-3" />
+                                    Unban
+                                  </>
+                                ) : (
+                                  <>
+                                    <Ban className="w-3 h-3" />
+                                    Ban
+                                  </>
+                                )}
+                              </Button>
+                            )}
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
