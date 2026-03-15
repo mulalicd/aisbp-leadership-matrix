@@ -1,0 +1,10 @@
+project_id = "fzmvuzlrhxzcfpblqrot"
+
+[functions.mr-morgan-coach]
+verify_jwt = false
+
+[functions.generate-challenge]
+verify_jwt = false
+
+[functions.admin-create-user]
+verify_jwt = false
