@@ -329,38 +329,53 @@ export async function callGemini(
     return callLovableGateway(messages, options);
   }
 
-  // Try rotating through keys
+  // With N keys we can cycle through all of them, and if all are on cooldown,
+  // we WAIT for the earliest one to recover instead of giving up.
+  // Max 3 full rounds (to handle edge cases) before final Lovable fallback.
+  const MAX_ROUNDS = 3;
   let lastError: Error | null = null;
-  let attempts = 0;
-  const maxAttempts = keys.length;
 
-  while (attempts < maxAttempts) {
-    const picked = pickNextKey(keys);
-    if (!picked) break; // All on cooldown
+  for (let round = 0; round < MAX_ROUNDS; round++) {
+    // Try every key in the pool
+    for (let i = 0; i < keys.length; i++) {
+      const picked = pickNextKey(keys);
 
-    attempts++;
-    try {
-      console.log(`🔑 Gemini key #${picked.index + 1}/${keys.length}`);
-      const result = await callGeminiWithKey(picked.key, messages, options);
-      return result;
-    } catch (err: any) {
-      lastError = err;
-      if (err.status === 429) {
-        console.warn(`🔄 Key #${picked.index + 1} rate-limited, rotating...`);
-        cooldownKey(picked.index, 65_000); // 65s cooldown
-        continue;
+      if (!picked) {
+        // All keys on cooldown — wait for the earliest one to recover
+        const waitMs = getEarliestCooldownMs();
+        console.log(`⏳ All keys on cooldown, waiting ${waitMs}ms for next available key (round ${round + 1}/${MAX_ROUNDS})`);
+        await new Promise(r => setTimeout(r, waitMs + 100)); // +100ms buffer
+        // After waiting, break inner loop to retry from the outer round
+        break;
       }
-      // Non-retryable error
-      throw err;
+
+      try {
+        console.log(`🔑 Gemini key #${picked.index + 1}/${keys.length} (round ${round + 1})`);
+        const result = await callGeminiWithKey(picked.key, messages, options);
+        return result;
+      } catch (err: any) {
+        lastError = err;
+        if (err.status === 429) {
+          console.warn(`🔄 Key #${picked.index + 1} rate-limited, rotating...`);
+          cooldownKey(picked.index, 62_000); // 62s cooldown (just over 1 min)
+          continue; // try next key
+        }
+        // Non-retryable Gemini error — try Lovable fallback
+        console.error(`❌ Key #${picked.index + 1} non-retryable error:`, err.message);
+        try {
+          return await callLovableGateway(messages, options);
+        } catch (fallbackErr) {
+          throw err; // throw original error
+        }
+      }
     }
   }
 
-  // All keys exhausted — try Lovable Gateway as ultimate fallback
-  console.warn(`⚠️ All ${keys.length} Gemini keys exhausted, trying Lovable Gateway fallback`);
+  // Safety net: should practically never reach here with 8 keys
+  console.warn('⚠️ Gemini rotation exhausted all rounds, trying Lovable Gateway');
   try {
     return await callLovableGateway(messages, options);
   } catch (fallbackErr) {
-    console.error('Lovable Gateway fallback also failed:', fallbackErr);
     throw lastError || fallbackErr;
   }
 }
