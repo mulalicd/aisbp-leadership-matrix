@@ -47,7 +47,7 @@ RESPONSE STYLE:
 
 IMPORTANT: You are coaching leaders to make better decisions using the proven AISBP methodology. Be supportive but challenging. Never give vague advice — always ground it in the structural framework.`;
 
-serve(async (req) => {
+Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
   }
