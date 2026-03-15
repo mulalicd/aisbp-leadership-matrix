@@ -36,11 +36,22 @@ function pickNextKey(keys: string[]): { key: string; index: number } | null {
     const idx = (keyIndex + i) % total;
     const cd = cooldownUntil.get(idx);
     if (!cd || now >= cd) {
-      keyIndex = (idx + 1) % total; // advance for next call
+      keyIndex = (idx + 1) % total;
       return { key: keys[idx], index: idx };
     }
   }
-  return null; // All keys on cooldown
+  return null; // All keys on cooldown — caller must wait
+}
+
+/** Returns the shortest wait time (ms) until any key becomes available */
+function getEarliestCooldownMs(): number {
+  const now = Date.now();
+  let earliest = Infinity;
+  for (const [, until] of cooldownUntil) {
+    const remaining = until - now;
+    if (remaining < earliest) earliest = remaining;
+  }
+  return Math.max(0, earliest);
 }
 
 function cooldownKey(index: number, durationMs = 60_000) {
