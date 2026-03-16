@@ -33,7 +33,7 @@ interface GameOverScreenProps {
 
 const GameOverScreen = ({ finalStats, gameStatus, sessionData, userId, sessionId, onRestart, onExit }: GameOverScreenProps) => {
   const [showContent, setShowContent] = useState(false);
-  const [showSurvey, setShowSurvey] = useState(true);
+  const [showSurvey, setShowSurvey] = useState(false);
   const [surveyCompleted, setSurveyCompleted] = useState(false);
 
   const isVictory = gameStatus === 'COMPLETED';
@@ -140,6 +140,12 @@ const GameOverScreen = ({ finalStats, gameStatus, sessionData, userId, sessionId
             <RefreshCw className="w-5 h-5" />
             New Simulation
           </Button>
+          {!surveyCompleted && (
+            <Button size="lg" variant="outline" onClick={() => setShowSurvey(true)} className="gap-2 font-display px-8">
+              <Star className="w-5 h-5" />
+              Leave Feedback
+            </Button>
+          )}
           <Button size="lg" variant="outline" onClick={onExit} className="gap-2 font-display px-8">
             <Home className="w-5 h-5" />
             Return to Home
