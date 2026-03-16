@@ -38,6 +38,8 @@ export const useGameSession = (userId: string | undefined, sessionData: SessionD
       currentChallenge,
       hiddenOutcomes,
       loadOrGenerateChallenge,
+      userId,
+      sessionData,
     );
 
   // ── Boot / restart ─────────────────────────────────────────────────────────

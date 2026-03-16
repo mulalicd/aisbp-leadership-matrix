@@ -5,7 +5,7 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import type { CompanyState, Challenge, HiddenOutcome, AnswerClassification } from './types';
+import type { CompanyState, Challenge, HiddenOutcome, AnswerClassification, SessionData } from './types';
 import { SCORING, EXCELLENCE_BONUS } from './types';
 
 export interface FeedbackData {
@@ -43,6 +43,8 @@ export const useDecisionSubmit = (
   hiddenOutcomes:   Record<string, HiddenOutcome> | null,
   /** Called after closing the feedback modal to load the next challenge. */
   onNextChallenge: (sessionId: string, day: number) => Promise<void>,
+  userId?: string,
+  sessionData?: SessionData,
 ) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [feedbackData, setFeedbackData] = useState<FeedbackData | null>(null);
@@ -132,6 +134,30 @@ export const useDecisionSubmit = (
         });
 
       if (decisionErr) console.error('Decision recording error:', decisionErr);
+
+      // ── Leaderboard entry when game ends ─────────────────────────────────
+      if (newGameStatus !== 'ACTIVE' && userId) {
+        const totalDec   = gameState.totalDecisions + 1;
+        const optimalDec = gameState.optimalDecisions + (classification === 'TOP_CORRECT' ? 1 : 0);
+        const { error: lbErr } = await supabase
+          .from('leaderboard_entries')
+          .insert({
+            user_id:           userId,
+            display_name:      userId || 'Anonymous',
+            days_survived:     gameState.currentDay,
+            financial_value:   Math.floor(newCash),
+            stability_score:   newStability,
+            reputation_score:  newReputation,
+            optimal_decisions: optimalDec,
+            total_decisions:   totalDec,
+            accuracy_percent:  totalDec > 0 ? Math.round((optimalDec / totalDec) * 100) : 0,
+            country:           sessionData?.country   || '',
+            industry:          sessionData?.mainSector || '',
+            difficulty:        sessionData?.difficultyLevel || '',
+            game_status:       newGameStatus,
+          });
+        if (lbErr) console.error('Leaderboard insert error:', lbErr);
+      }
 
       // ── Update local state ───────────────────────────────────────────────
       setGameState(prev => ({
