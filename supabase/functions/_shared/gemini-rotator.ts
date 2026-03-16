@@ -360,6 +360,12 @@ export async function callGemini(
           cooldownKey(picked.index, 62_000); // 62s cooldown (just over 1 min)
           continue; // try next key
         }
+        if (err.status === 500 || err.status === 503) {
+          // Transient Gemini server error — rotate to next key instead of giving up
+          console.warn(`🔄 Key #${picked.index + 1} transient error (${err.status}), rotating to next key...`);
+          cooldownKey(picked.index, 5_000); // short 5s cooldown
+          continue; // try next key
+        }
         // Non-retryable Gemini error — try Lovable fallback
         console.error(`❌ Key #${picked.index + 1} non-retryable error:`, err.message);
         try {
